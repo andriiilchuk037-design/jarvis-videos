@@ -96,7 +96,7 @@ fx.addMono(I.paperFwip(1.1, 3), ev.pill - 0.02, 0.3);
 // ---------- mix ----------
 MIX.sidechain([pad, bass], kicks);
 // ---------- the Russian voiceover; the music dips under it ----------
-const vo = Voice.speak(sc.vo, { out: path.join(__dirname, 'out'), length: DURATION, engine: 'piper' });
+const vo = Voice.speak(sc.vo, { out: path.join(__dirname, 'out'), length: DURATION, engine: 'piper', voice: process.env.PIPER_MODEL });
 MIX.duck([drums, bass, pad, keys, mar, fx, verb, dly], vo.bus, { depth: 0.62 });
 const stems = {
   drums, bass, pad, keys, mar, fx, hits, voice: vo.bus,

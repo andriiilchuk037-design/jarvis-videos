@@ -30,9 +30,10 @@
 ## Звук
 - 120 BPM, 1 крок = 2 такти = 4 с, кожен крок починається на сильну долю зі «штампом».
 - Синк-фішка: кожна дія на екрані = нота (напр. кожна розгладжена складка — нота маримби).
-- Озвучка: **ElevenLabs, голос Charlie** (`IKne3meq5aSn9XLyUdCD`, eleven_multilingual_v2), налаштований на ЧІТКУ дикцію:
-  stability 0.7, style 0.1, speed 0.95 (`bin/eleven`, крутити через ELEVEN_STABILITY / ELEVEN_STYLE / ELEVEN_SPEED).
+- Озвучка: **ElevenLabs, голос Charlie** (`IKne3meq5aSn9XLyUdCD`, eleven_multilingual_v2), налаштування як у зразку, який обрала користувачка:
+  stability 0.45, similarity 0.8, style 0.35, speed 1.0 (`bin/eleven`, крутити через ELEVEN_STABILITY / ELEVEN_STYLE / ELEVEN_SPEED).
   Вмикається в song.js: `PIPER_MODEL=elevenlabs:<voice_id>` → `bin/piper` передає в `bin/eleven`. Ключ підставляє проксі сесії (в коді його немає).
+  ⚠ Кеш озвучки `out/.vo-cache` ключується по `voice` — у song.js передавай `voice: process.env.PIPER_MODEL`, при зміні голосу/налаштувань видаляй кеш.
   Стандарт ~600 символів на відео (тариф Starter: 40k/міс).
 - Запасний варіант: Piper через обгортку `bin/piper` (живіше, темп 0.9, +1 півтон, теплий EQ, де-есер, компресор;
   крутити через VOICE_SPEED / VOICE_PITCH). Голос `voices/ru_RU-dmitri-medium.onnx` (чоловічий; є ще `irina` — жіночий).
