@@ -1,59 +1,43 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#888">
 <canvas id="c"></canvas>
+<script src="../characters/papa.js"></script>
 <script>
-const INK='#2B2B33', CREAM='#F6EFE6', OR='#F07C4F', LAV='#B8A6F2', MINT='#9ED8B3', SAND='#F1D19A', YEL='#F7D64A', RED='#E0574A', REDD='#B8402F', SHIRT='#DCE9FF', SHIRT_D='#B9CDEE';
+const INK='#2B2B33', CREAM='#F6EFE6', OR='#F07C4F', LAV='#B8A6F2', MINT='#9ED8B3', SAND='#F1D19A', YEL='#F7D64A', PINK='#F4A7B9', SKY='#9CC9F0';
 async function fonts(){ for (const w of ['500','800','900']) for (const [s,r] of [['latin','U+0000-00FF, U+2000-206F'],['cyrillic','U+0400-045F']]) { const f=new FontFace('Rubik',`url(../kak-zavyazat-sharf/fonts/rubik-${s}-${w}-normal.woff2)`,{weight:w,unicodeRange:r}); document.fonts.add(f); await f.load(); } }
 function blob(ctx,x,y,r,c){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,c);g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);}
 function rr(ctx,x,y,w,h,r,fill,stroke,lw=5){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.stroke();}}
 function txt(ctx,s,x,y,size,color,{w=900,align='center',stroke=0}={}){ctx.font=`${w} ${size}px Rubik`;ctx.textAlign=align;ctx.textBaseline='alphabetic';if(stroke){ctx.lineJoin='round';ctx.strokeStyle=INK;ctx.lineWidth=stroke;ctx.strokeText(s,x,y);}ctx.fillStyle=color;ctx.fillText(s,x,y);}
-// a bold tie, knot at (x,y), scale s
-function tie(ctx,x,y,s,rot=0){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s,s);ctx.lineJoin='round';ctx.strokeStyle=INK;ctx.lineWidth=7;
- ctx.beginPath();ctx.moveTo(-30,0);ctx.lineTo(30,0);ctx.lineTo(19,44);ctx.lineTo(-19,44);ctx.closePath();ctx.fillStyle=REDD;ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(-19,44);ctx.lineTo(19,44);ctx.lineTo(50,300);ctx.lineTo(0,350);ctx.lineTo(-50,300);ctx.closePath();ctx.fillStyle=RED;ctx.fill();ctx.stroke();
- ctx.save();ctx.clip();ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=13;for(const yy of [110,190,270]){ctx.beginPath();ctx.moveTo(-60,yy+28);ctx.lineTo(60,yy-28);ctx.stroke();}ctx.restore();ctx.restore();}
-function shirt(ctx,x,y,s,rot=0){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s,s);ctx.lineJoin='round';ctx.strokeStyle=INK;ctx.lineWidth=7;
- const P=[[-70,-30],[-200,20],[-270,180],[-200,225],[-150,130],[-150,430],[150,430],[150,130],[200,225],[270,180],[200,20],[70,-30],[0,10]];
- ctx.beginPath();P.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fillStyle=SHIRT;ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(0,15);ctx.lineTo(0,430);ctx.stroke();for(const by of [90,170,250,330]){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(16,by,10,0,7);ctx.fill();ctx.lineWidth=5;ctx.stroke();}ctx.lineWidth=7;
- for(const d of[-1,1]){ctx.beginPath();ctx.moveTo(d*72,-30);ctx.lineTo(d*10,58);ctx.lineTo(0,14);ctx.lineTo(d*34,-40);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.stroke();}ctx.restore();}
-function iron(ctx,x,y,s,rot=0){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s,s);ctx.lineJoin='round';ctx.strokeStyle=INK;ctx.lineWidth=7;
- ctx.beginPath();ctx.moveTo(-150,60);ctx.lineTo(130,60);ctx.quadraticCurveTo(120,-50,0,-60);ctx.lineTo(-120,-60);ctx.quadraticCurveTo(-160,-10,-150,60);ctx.closePath();ctx.fillStyle=MINT;ctx.fill();ctx.stroke();
- ctx.beginPath();ctx.moveTo(-100,-60);ctx.quadraticCurveTo(-90,-130,-10,-125);ctx.lineTo(40,-125);ctx.quadraticCurveTo(60,-110,30,-60);ctx.stroke();
- rr(ctx,-160,58,300,22,8,'#E9EEF5',INK,7);ctx.restore();}
-function scarf(ctx,x,y,s,rot=0){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(s,s);ctx.lineCap='butt';ctx.lineJoin='round';
- const path=()=>{ctx.beginPath();ctx.moveTo(-60,320);ctx.lineTo(-70,40);ctx.quadraticCurveTo(0,-60,70,40);ctx.lineTo(60,340);};
- path();ctx.strokeStyle=INK;ctx.lineWidth=82;ctx.stroke();path();ctx.strokeStyle='#D2544A';ctx.lineWidth=70;ctx.stroke();ctx.setLineDash([12,32]);path();ctx.strokeStyle='#F2C14E';ctx.lineWidth=64;ctx.stroke();ctx.setLineDash([]);
- ctx.strokeStyle=INK;ctx.lineWidth=6;ctx.lineCap='round';for(const [ex,ey] of [[-60,320],[60,340]])for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(ex+k*13,ey+6);ctx.lineTo(ex+k*13,ey+32);ctx.stroke();}ctx.restore();}
 function sparkle(ctx,x,y,r,c='#F7C531'){ctx.save();ctx.translate(x,y);ctx.fillStyle=c;ctx.strokeStyle=INK;ctx.lineWidth=r*0.12;ctx.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,q=i%2?r*0.32:r;ctx.lineTo(Math.cos(a)*q,Math.sin(a)*q);}ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
 function heart(ctx,x,y,s,c='#E86A43'){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.beginPath();ctx.moveTo(0,30);ctx.bezierCurveTo(-60,-10,-30,-60,0,-28);ctx.bezierCurveTo(30,-60,60,-10,0,30);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=5/s;ctx.stroke();ctx.restore();}
 
-function avatar(N){const c=document.getElementById('c');c.width=c.height=N;const ctx=c.getContext('2d');const k=N/800;ctx.scale(k,k);
- ctx.fillStyle=OR;ctx.fillRect(0,0,800,800);blob(ctx,150,170,420,'#F5A06A');blob(ctx,680,650,380,'rgba(247,214,74,0.55)');blob(ctx,660,120,260,'rgba(255,255,255,0.25)');
- // everything sits inside the circle crop (r=400) that TikTok/YouTube apply
- ctx.beginPath();ctx.arc(400,400,392,0,7);ctx.strokeStyle='rgba(255,255,255,0.0)';ctx.stroke();
- tie(ctx,400,95,0.62,0);
- txt(ctx,'ПАПА',400,480,150,CREAM,{stroke:22});
- txt(ctx,'МОЖЕТ!',400,625,112,YEL,{stroke:20});
- sparkle(ctx,585,190,44);sparkle(ctx,215,235,28,'#FFFFFF');heart(ctx,400,705,0.75,CREAM);
+function avatar(N){const c=document.getElementById('c');c.width=c.height=N;const ctx=c.getContext('2d');ctx.scale(N/800,N/800);
+ ctx.fillStyle=OR;ctx.fillRect(0,0,800,800);blob(ctx,170,170,420,'#F5A06A');blob(ctx,680,660,380,'rgba(247,214,74,0.6)');blob(ctx,640,140,260,'rgba(255,255,255,0.25)');
+ // soft cream disc behind him
+ ctx.beginPath();ctx.arc(400,430,300,0,7);ctx.fillStyle='rgba(246,239,230,0.9)';ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(400,400,400,0,7);ctx.clip();
+ Papa.draw(ctx,{x:400,y:540,s:1.35,pose:'thumbs',mood:'happy'});ctx.restore();
+ sparkle(ctx,640,200,40);sparkle(ctx,165,250,26,'#FFFFFF');
  return c.toDataURL('image/png');}
 
 function banner(){const W=2560,H=1440,c=document.getElementById('c');c.width=W;c.height=H;const ctx=c.getContext('2d');
  ctx.fillStyle=CREAM;ctx.fillRect(0,0,W,H);
- blob(ctx,300,300,700,'rgba(240,124,79,0.45)');blob(ctx,2250,1150,750,'rgba(184,166,242,0.5)');blob(ctx,2200,250,520,'rgba(247,214,74,0.45)');blob(ctx,350,1200,600,'rgba(158,216,179,0.5)');blob(ctx,1280,720,700,'rgba(255,255,255,0.5)');
- // decorative items around (TV/desktop area)
- shirt(ctx,330,560,0.62,-0.12);iron(ctx,2230,560,0.95,0.12);scarf(ctx,620,1050,0.55,0.18);tie(ctx,1990,930,0.62,-0.2);
- sparkle(ctx,560,380,40);sparkle(ctx,2050,330,34,'#FFFFFF');sparkle(ctx,1830,1180,30);sparkle(ctx,780,820,26,'#FFFFFF');heart(ctx,2400,1000,1.1);
- // safe area 1546x423 centred: x 507..2053, y 509..932
- const cx=1280, cy=720;
- txt(ctx,'Папа может!',cx+40,cy+30,200,INK);
- // tagline pill
- ctx.save();ctx.translate(cx+40,cy+120);ctx.rotate(-0.015);ctx.font='800 58px Rubik';const tl='Всему, чему научил бы папа — шаг за шагом';const tw=ctx.measureText(tl).width;rr(ctx,-tw/2-36,-56,tw+72,86,30,INK);ctx.restore();
- ctx.save();ctx.translate(cx+40,cy+120);ctx.rotate(-0.015);txt(ctx,tl,0,8,58,'#FFFFFF',{w:800});ctx.restore();
- // chips
- const chips=[['Галстук',OR],['Рубашка',LAV],['Шарф',MINT],['и дальше…',YEL]];
- ctx.font='800 40px Rubik';let ws=chips.map(([s])=>ctx.measureText(s).width+56),tot=ws.reduce((a,b)=>a+b,0)+24*(chips.length-1),x=cx+40-tot/2;
- chips.forEach(([s,col],i)=>{rr(ctx,x,cy+185,ws[i],64,32,col,INK,4);txt(ctx,s,x+ws[i]/2,cy+230,40,INK,{w:800});x+=ws[i]+24;});
- txt(ctx,'Новое видео каждую неделю',cx+40,cy-150,44,'rgba(43,43,51,0.6)',{w:800});
+ blob(ctx,320,300,760,'rgba(240,124,79,0.42)');blob(ctx,2250,1150,780,'rgba(184,166,242,0.5)');blob(ctx,2240,240,560,'rgba(247,214,74,0.45)');blob(ctx,330,1220,640,'rgba(158,216,179,0.5)');blob(ctx,1500,720,760,'rgba(255,255,255,0.55)');
+ sparkle(ctx,420,420,44);sparkle(ctx,2160,360,36,'#FFFFFF');sparkle(ctx,2230,1060,32);sparkle(ctx,330,1000,28,'#FFFFFF');heart(ctx,2330,700,1.2);heart(ctx,250,700,0.9,'#F4A7B9');
+ // Papa waving, face inside the all-devices safe area (507..2053 × 509..932)
+ ctx.save();ctx.translate(1305,745);ctx.scale(0.86,0.86);ctx.translate(-1305,-745); // keep the whole block inside the phone-safe area
+ // Papa in a round badge, waving away from the text; face inside the all-devices safe area (507..2053 × 509..932)
+ const bx=700, by=730, br=235;
+ ctx.save();ctx.shadowColor='rgba(40,30,60,0.18)';ctx.shadowBlur=40;ctx.shadowOffsetY=14;ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.fillStyle='#F5A06A';ctx.fill();ctx.restore();
+ ctx.save();ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.clip();blob(ctx,bx-100,by-110,240,'rgba(247,214,74,0.6)');
+ ctx.translate(bx+15,0);ctx.scale(-1,1);Papa.draw(ctx,{x:0,y:by+80,s:0.72,pose:'wave',mood:'happy',t:0.12});ctx.restore();
+ ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.strokeStyle=INK;ctx.lineWidth=8;ctx.stroke();
+ const tx=1530;
+ txt(ctx,'НОВЫЕ ВИДЕО КАЖДЫЙ ДЕНЬ',tx,610,38,'#E86A43',{w:800});
+ txt(ctx,'Папа может!',tx,742,150,INK);
+ ctx.save();ctx.translate(tx,830);ctx.rotate(-0.012);ctx.font='800 44px Rubik';const tl='Всему, чему научил бы папа — просто и по шагам';const tw=ctx.measureText(tl).width;rr(ctx,-tw/2-30,-46,tw+60,72,26,INK);txt(ctx,tl,0,7,44,'#FFFFFF',{w:800});ctx.restore();
+ const chips=[['Стиль',OR],['Дом',MINT],['Ремонт',SAND],['Кухня',YEL],['Деньги',LAV],['Здоровье',PINK],['Жизнь',SKY]];
+ ctx.font='800 32px Rubik';const ws=chips.map(([s])=>ctx.measureText(s).width+48),tot=ws.reduce((a,b)=>a+b,0)+18*(chips.length-1);let x=tx-tot/2;
+ chips.forEach(([s,col],i)=>{rr(ctx,x,880,ws[i],52,26,col,INK,4);txt(ctx,s,x+ws[i]/2,917,32,INK,{w:800});x+=ws[i]+18;});
  return c.toDataURL('image/png');}
 window.render=async(kind,n)=>{await fonts();return kind==='avatar'?avatar(n):banner();};
 </script>

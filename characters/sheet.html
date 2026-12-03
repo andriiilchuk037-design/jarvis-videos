@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c" width="2000" height="700"></canvas>
+<script src="papa.js"></script><script>
+const ctx=document.getElementById('c').getContext('2d');ctx.fillStyle='#F6EFE6';ctx.fillRect(0,0,2000,700);
+[['idle','smile'],['wave','happy'],['thumbs','happy'],['point','smile'],['explain','wow']].forEach(([p,m],i)=>Papa.draw(ctx,{x:220+i*390,y:420,s:0.9,pose:p,mood:m,t:0.1}));
+</script>
