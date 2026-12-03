@@ -51,16 +51,22 @@
     // face
     shape(ctx, SKIN, () => { ctx.moveTo(-96, -40); ctx.bezierCurveTo(-100, -150, 100, -150, 96, -40); ctx.bezierCurveTo(98, 60, 70, 115, 0, 118); ctx.bezierCurveTo(-70, 115, -98, 60, -96, -40); ctx.closePath(); });
     // beard (short, along the jaw) with the mouth cut into it
-    shape(ctx, HAIR, () => { ctx.moveTo(-92, 22); ctx.bezierCurveTo(-86, 80, -56, 120, 0, 122); ctx.bezierCurveTo(56, 120, 86, 80, 92, 22); ctx.bezierCurveTo(74, 52, 50, 56, 0, 54); ctx.bezierCurveTo(-50, 56, -74, 52, -92, 22); ctx.closePath(); });
-    // moustache
-    shape(ctx, HAIR, () => { ctx.moveTo(-46, 48); ctx.bezierCurveTo(-30, 26, -8, 30, 0, 38); ctx.bezierCurveTo(8, 30, 30, 26, 46, 48); ctx.bezierCurveTo(28, 44, 10, 46, 0, 50); ctx.bezierCurveTo(-10, 46, -28, 44, -46, 48); ctx.closePath(); }, 5);
-    // mouth
-    const mo = Math.max(mouth, mood === 'wow' ? 0.8 : mood === 'happy' ? 0.25 : 0);
+    shape(ctx, HAIR, () => { ctx.moveTo(-92, 22); ctx.bezierCurveTo(-86, 82, -56, 124, 0, 126); ctx.bezierCurveTo(56, 124, 86, 82, 92, 22); ctx.bezierCurveTo(80, 60, 62, 64, 52, 66); ctx.bezierCurveTo(46, 98, 24, 106, 0, 106); ctx.bezierCurveTo(-24, 106, -46, 98, -52, 66); ctx.bezierCurveTo(-62, 64, -80, 60, -92, 22); ctx.closePath(); });
+    // the beard (above) goes AROUND the mouth, so the smile is never hidden
+    // mouth (drawn before the moustache, fully below it)
+    const mo = Math.max(mouth, mood === 'wow' ? 0.8 : mood === 'happy' ? 0.5 : 0);
     if (mo > 0.05) {
-      const h = 8 + 34 * mo;
-      shape(ctx, '#7A2E2E', () => { ctx.moveTo(-30, 58); ctx.quadraticCurveTo(0, 58 + h * 1.6, 30, 58); ctx.quadraticCurveTo(0, 64, -30, 58); ctx.closePath(); }, 5);
-      ctx.save(); ctx.clip(); ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-30, 56, 60, 10); ctx.fillStyle = '#E86A6A'; ctx.beginPath(); ctx.ellipse(0, 58 + h * 1.25, 16, 9, 0, 0, 7); ctx.fill(); ctx.restore();
-    } else shape(ctx, null, () => { ctx.moveTo(-26, 60); ctx.quadraticCurveTo(0, 76, 26, 60); }, 5);
+      const h = 10 + 30 * mo, wd = mood === 'wow' ? 26 : 40;
+      const lip = () => { ctx.moveTo(-wd, 62); ctx.quadraticCurveTo(0, 70, wd, 62); ctx.bezierCurveTo(wd - 4, 62 + h, -wd + 4, 62 + h, -wd, 62); ctx.closePath(); };
+      shape(ctx, '#7A2E2E', lip, 5);
+      ctx.save(); ctx.beginPath(); lip(); ctx.clip();
+      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(-wd, 56, wd * 2, 10 + h * 0.18);
+      ctx.fillStyle = '#E86A6A'; ctx.beginPath(); ctx.ellipse(0, 62 + h * 0.95, wd * 0.55, h * 0.35, 0, 0, 7); ctx.fill(); ctx.restore();
+      shape(ctx, null, lip, 5);
+      if (mood !== 'wow') for (const d of [-1, 1]) shape(ctx, null, () => { ctx.moveTo(d * (wd + 2), 56); ctx.quadraticCurveTo(d * (wd + 9), 61, d * (wd + 5), 68); }, 4); // smile dimples
+    } else shape(ctx, null, () => { ctx.moveTo(-30, 64); ctx.quadraticCurveTo(0, 82, 30, 64); }, 5);
+    // moustache: neat and thin, sits above the lip
+    shape(ctx, HAIR, () => { ctx.moveTo(-44, 54); ctx.bezierCurveTo(-30, 36, -8, 38, 0, 44); ctx.bezierCurveTo(8, 38, 30, 36, 44, 54); ctx.bezierCurveTo(26, 48, 10, 50, 0, 53); ctx.bezierCurveTo(-10, 50, -26, 48, -44, 54); ctx.closePath(); }, 4.5);
     // cheeks + nose
     ctx.fillStyle = CHEEK; for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(d * 62, 12, 18, 11, 0, 0, 7); ctx.fill(); }
     shape(ctx, SKIN_D, () => { ctx.moveTo(-4, -18); ctx.quadraticCurveTo(-16, 18, -2, 22); ctx.quadraticCurveTo(10, 24, 14, 16); }, 5);
@@ -70,8 +76,12 @@
       if (blink > 0.6) shape(ctx, null, () => { ctx.moveTo(ex - 14, ey); ctx.quadraticCurveTo(ex, ey + 8, ex + 14, ey); }, 6);
       else {
         ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(d * 40, ey, 17, 19 * (1 - blink), 0, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
-        ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ex, ey + 2, 9, 11 * (1 - blink), 0, 0, 7); ctx.fill();
+        ctx.fillStyle = INK; ctx.beginPath(); ctx.ellipse(ex, ey + 1, 8.5, 10 * (1 - blink), 0, 0, 7); ctx.fill();
         ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(ex + 3, ey - 3, 3.5, 0, 7); ctx.fill();
+        if (mood === 'happy' || mood === 'smile') { // cheeks push the lower lids up: a warm, smiling look
+          ctx.fillStyle = SKIN; ctx.beginPath(); ctx.ellipse(d * 40, ey + 17, 27, 13, 0, 0, 7); ctx.fill();
+          shape(ctx, null, () => { ctx.moveTo(d * 40 - 19, ey + 7); ctx.quadraticCurveTo(d * 40, ey - 1, d * 40 + 19, ey + 7); }, 4.5);
+        }
       }
       // brows
       const lift = mood === 'wow' ? -10 : mood === 'think' ? (d > 0 ? -10 : 2) : 0;
