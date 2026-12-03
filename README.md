@@ -4,6 +4,7 @@
 
 | # | Відео | Проєкт |
 |---|---|---|
+| 1 | [Как завязать галстук](videos/kak-zavyazat-galstuk.mp4) | [`kak-zavyazat-galstuk/`](kak-zavyazat-galstuk/) |
 | 2 | [Как погладить рубашку](videos/kak-pogladit-rubashku.mp4) | [`kak-pogladit-rubashku/`](kak-pogladit-rubashku/) |
 
 Як зібрати відео: див. [CLAUDE.md](CLAUDE.md).
