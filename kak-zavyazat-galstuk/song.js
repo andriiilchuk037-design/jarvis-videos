@@ -18,7 +18,7 @@ const verb = bus(), dly = bus();
 // ---------- drums: bars 2-13, a light bouncy groove ----------
 const K = I.kick({ punch: 1 }), CL = I.clap(), HC = [I.hat(false, 11), I.hat(false, 12)], SH = [I.shaker(1, 15), I.shaker(0, 16)];
 const kicks = [];
-clock.eachStep(2, 14, 16, (t, b, s) => {
+clock.eachStep(2, sc.OUTRO + 3, 16, (t, b, s) => {
   if (s % 8 === 0 || s === 11) { drums.addMono(K, t, s === 11 ? 0.55 : 0.85); kicks.push(t); }
   if (s % 8 === 4) { drums.addMono(CL, t, 0.5); verb.addMono(CL, t, 0.25); }
   if (s % 4 === 2) drums.addMono(HC[(s / 2) % 2], t, 0.2, -0.3);
@@ -29,15 +29,16 @@ for (const t of ev.titleWords) drums.addMono(K, t, 0.6);
 
 // ---------- step stamps: crash-lite + thud on every step downbeat ----------
 const CR = I.crash(18);
+const hits = bus(); // step stamps live on their own bus that the voice never ducks, so every downbeat stays sharp
 for (const st of sc.steps) {
-  fx.addMono(I.thud(90, 0.12), st.t, 0.7);
-  drums.addMono(CR, st.t, 0.18, st.n.endsWith('1') || st.n.endsWith('3') || st.n.endsWith('5') ? -0.3 : 0.3);
+  hits.addMono(I.thud(90, 0.12), st.t, 0.7); hits.addMono(K, st.t, 0.5);
+  hits.addMono(CR, st.t, 0.18, st.n.endsWith('1') || st.n.endsWith('3') || st.n.endsWith('5') ? -0.3 : 0.3);
 }
-fx.addMono(I.thud(90, 0.12), sc.S.outro[0], 0.7);
-drums.addMono(CR, sc.S.outro[0], 0.22);
+hits.addMono(I.thud(90, 0.12), sc.S.outro[0], 0.7); hits.addMono(K, sc.S.outro[0], 0.5);
+hits.addMono(CR, sc.S.outro[0], 0.22);
 
 // ---------- bass ----------
-clock.eachStep(2, 14, 8, (t) => {
+clock.eachStep(2, sc.OUTRO + 3, 8, (t) => {
   const c = sc.chordAt(t); if (!c) return;
   const R = c.bass + 12;
   const step = Math.round(((t - sc.T(0)) / (BEAT / 2))) % 8;
@@ -48,7 +49,7 @@ clock.eachStep(2, 14, 8, (t) => {
 for (const c of sc.chords) {
   for (const n of c.notes) { const { L, R } = I.padNote(n, c.t1 - c.t0, { cutoff: 1300, attack: 0.3, release: 1.0 }); pad.addStereo(L, R, c.t0, 0.08); }
 }
-clock.eachStep(2, 13, 8, (t) => {
+clock.eachStep(2, sc.OUTRO + 2, 8, (t) => {
   const step = Math.round((t - sc.T(0)) / (BEAT / 2)) % 8;
   if (step % 2 !== 1) return;
   const c = sc.chordAt(t); if (!c) return;
@@ -67,15 +68,17 @@ for (const w of allMoves) {
   fx.addMono(I.paperFwip(1.3, Math.round(w.t * 10)), w.t, 0.08); // a soft fabric swish
 }
 // ruler ticks under step 1 + the "30 см" stamp
-sc.moves.s1.forEach((w, i) => fx.addMono(I.woodTick(1 + i * 0.25), w.t, 0.35));
+ev.ruler.forEach((t, i) => fx.addMono(I.woodTick(1 + i * 0.25), t, 0.35));
+// each move glides with a soft fabric whoosh that ends exactly on its landing
+for (const w of allMoves) fx.addMono(I.noiseSweep(sc.TRAVEL, 600, 2400, { q: 0.8, pink: true, shape: (x) => x * x }), w.t - sc.TRAVEL, 0.07);
 fx.addMono(I.thud(120, 0.07), ev.cm30, 0.45); fx.addMono(I.pop(1.2), ev.cm30, 0.3);
 // the knot forms (step 4) and the tip reaches the belt (step 5)
-fx.addMono(I.pop(1.4), sc.moves.s4[3].t, 0.3);
+fx.addMono(I.pop(1.4), sc.moves.s4[1].t, 0.35);
 fx.addMono(I.pop(1.3), ev.belt, 0.5);
 const tg = I.ting(m('C6')); fx.addMono(tg, ev.belt + 0.02, 0.25); verb.addMono(tg, ev.belt, 0.12);
 
 // ---------- warm plucked guitar arpeggio through the steps (new: fuller, softer than the e-piano alone) ----------
-clock.eachStep(2, 13, 8, (t) => {
+clock.eachStep(2, sc.OUTRO + 2, 8, (t) => {
   const step = Math.round((t - sc.T(0)) / (BEAT / 2)) % 8;
   const c = sc.chordAt(t); if (!c) return;
   const ns = [c.notes[0], c.notes[1], c.notes[2], c.notes[1]];
@@ -97,11 +100,11 @@ MIX.sidechain([pad, bass], kicks);
 const vo = Voice.speak(sc.vo, { out: path.join(__dirname, 'out'), length: DURATION, engine: 'piper' });
 MIX.duck([drums, bass, pad, keys, mar, fx, verb, dly], vo.bus, { depth: 0.62 });
 const stems = {
-  drums, bass, pad, keys, mar, fx, voice: vo.bus,
+  drums, bass, pad, keys, mar, fx, hits, voice: vo.bus,
   verb: reverb(verb, { room: 0.8, damp: 0.35 }),
   dly: pingpong(dly, BEAT * 0.75, 0.32, 3500),
 };
-const GAIN = { voice: 1.7, drums: 0.42, bass: 0.65, pad: 2.2, keys: 0.9, mar: 1.0, fx: 0.85, verb: 1, dly: 1 };
+const GAIN = { hits: 0.6, voice: 1.7, drums: 0.42, bass: 0.65, pad: 2.2, keys: 0.9, mar: 1.0, fx: 0.85, verb: 1, dly: 1 };
 const out = path.join(__dirname, 'out');
 const mix = MIX.mixdown(stems, GAIN, { stemDir: process.env.STEMS ? out : null });
 MIX.highpass(mix, 24);

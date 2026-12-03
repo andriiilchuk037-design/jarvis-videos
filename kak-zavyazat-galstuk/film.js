@@ -8,7 +8,8 @@
   const INK = '#2B2B33', CREAM = '#F6EFE6', SHIRT = '#DCE9FF', SHIRT_D = '#B9CDEE', WRINKLE = '#7F97C2';
   const F = 'Rubik';
   let VO = null;
-  const CARD = { x: CX - 390, y: 560, w: 780, h: 600 };
+  const CARD = { x: CX - 390, y: 495, w: 780, h: 610 };
+  const CAP_Y = 1205;
   const CARD_C = { x: CX, y: CARD.y + CARD.h / 2 };
 
   // ---------- small helpers ----------
@@ -208,10 +209,10 @@
 
   // =============== tie drawing ===============
   const TIE = '#E0574A', TIE_D = '#B8402F';
-  // a fabric strip along pts (width w) ending in a pointed tip
+  const WW = 54, NW = 34; // wide / narrow blade widths
   function strip(ctx, pts, w, color, { dashed = false, alpha = 1, tip = true } = {}) {
     ctx.save(); ctx.globalAlpha *= alpha; ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
-    if (dashed) ctx.setLineDash([18, 14]);
+    if (dashed) ctx.setLineDash([20, 14]);
     const path = () => { ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); };
     path(); ctx.strokeStyle = INK; ctx.lineWidth = w + 10; ctx.stroke();
     path(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke();
@@ -221,41 +222,58 @@
       const L = Math.hypot(x2 - x1, y2 - y1) || 1, dx = (x2 - x1) / L, dy = (y2 - y1) / L, px = -dy, py = dx;
       ctx.beginPath(); ctx.moveTo(x2 + px * w / 2, y2 + py * w / 2); ctx.lineTo(x2 + dx * w * 0.55, y2 + dy * w * 0.55); ctx.lineTo(x2 - px * w / 2, y2 - py * w / 2); ctx.closePath();
       ctx.fillStyle = color; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
-      ctx.fillStyle = color; ctx.fillRect(x2 - Math.abs(px) * w / 2 - 1, y2 - 4, 0, 0);
     }
     ctx.restore();
   }
-  // the finished tie: knot at knotY, tip at tipY
   function tieFront(ctx, x, knotY, tipY, k = 1, tight = 0) {
-    const kw = 74 - tight * 10, kb = 50 - tight * 6;
+    const kw = 84 - tight * 12, kb = 56 - tight * 8;
     ctx.save(); ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(x - kb / 2, knotY + 56); ctx.lineTo(x + kb / 2, knotY + 56); ctx.lineTo(x + 52, tipY - 56); ctx.lineTo(x, tipY); ctx.lineTo(x - 52, tipY - 56); ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(x - kb / 2, knotY + 60); ctx.lineTo(x + kb / 2, knotY + 60); ctx.lineTo(x + 58, tipY - 62); ctx.lineTo(x, tipY); ctx.lineTo(x - 58, tipY - 62); ctx.closePath();
     ctx.fillStyle = TIE; ctx.fill(); ctx.stroke();
-    ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 12;
-    for (let yy = knotY + 110; yy < tipY; yy += 70) { ctx.beginPath(); ctx.moveTo(x - 60, yy + 25); ctx.lineTo(x + 60, yy - 25); ctx.stroke(); }
+    ctx.save(); ctx.clip(); ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 13;
+    for (let yy = knotY + 120; yy < tipY; yy += 75) { ctx.beginPath(); ctx.moveTo(x - 70, yy + 28); ctx.lineTo(x + 70, yy - 28); ctx.stroke(); }
     ctx.restore();
-    ctx.save(); ctx.translate(x, knotY + 28); ctx.scale(k, k);
-    ctx.beginPath(); ctx.moveTo(-kw / 2, -28); ctx.lineTo(kw / 2, -28); ctx.lineTo(kb / 2, 28); ctx.lineTo(-kb / 2, 28); ctx.closePath();
+    ctx.save(); ctx.translate(x, knotY + 30); ctx.scale(k, k);
+    ctx.beginPath(); ctx.moveTo(-kw / 2, -30); ctx.lineTo(kw / 2, -30); ctx.lineTo(kb / 2, 30); ctx.lineTo(-kb / 2, 30); ctx.closePath();
     ctx.fillStyle = TIE_D; ctx.fill(); ctx.stroke(); ctx.restore();
     ctx.restore();
   }
-  function arrow(ctx, pts, color, alpha = 1) {
-    if (alpha <= 0.01) return;
-    ctx.save(); ctx.globalAlpha *= alpha; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.setLineDash([2, 16]); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]);
-    const [x1, y1] = pts[pts.length - 2], [x2, y2] = pts[pts.length - 1], a = Math.atan2(y2 - y1, x2 - x1);
-    ctx.translate(x2, y2); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-14, -13); ctx.lineTo(-14, 13); ctx.closePath(); ctx.fill();
+  const bez = (a, c, b, u) => [(1 - u) * (1 - u) * a[0] + 2 * (1 - u) * u * c[0] + u * u * b[0], (1 - u) * (1 - u) * a[1] + 2 * (1 - u) * u * c[1] + u * u * b[1]];
+  const bezPts = (a, c, b, u0 = 0, u1 = 1, n = 24) => Array.from({ length: n + 1 }, (_, i) => bez(a, c, b, lerp(u0, u1, i / n)));
+  function dotted(ctx, pts, color, alpha, head = true) {
+    if (alpha <= 0.01 || pts.length < 2) return;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.setLineDash([1, 18]); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]);
+    if (head) {
+      const [x1, y1] = pts[pts.length - 2], [x2, y2] = pts[pts.length - 1];
+      ctx.translate(x2, y2); ctx.rotate(Math.atan2(y2 - y1, x2 - x1)); ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-12, -16); ctx.lineTo(-12, 16); ctx.closePath(); ctx.fill();
+    }
     ctx.restore();
   }
-  // keyframed point: keys [[t, [x, y]], ...] with a springy ease between them
-  function kp(t, keys) {
-    if (t <= keys[0][0]) return keys[0][1];
-    for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const u = ease.outBack(clamp((t - keys[i - 1][0]) / Math.min(0.28, keys[i][0] - keys[i - 1][0])), 1.4); return [lerp(keys[i - 1][1][0], keys[i][1][0], u), lerp(keys[i - 1][1][1], keys[i][1][1], u)]; }
-    return keys[keys.length - 1][1];
+  // a move: the tip glides from P0 to P1 along a curve through C and LANDS at t1
+  const TR = S.TRAVEL;
+  const moveU = (t, t1) => ease.inOutCubic(clamp((t - (t1 - TR)) / TR));
+  // preview arrow before the glide, then a fading trail behind the tip
+  function guide(ctx, t, mv, color) {
+    const { t1, P0, C, P1 } = mv;
+    const pre = clamp((t - (t1 - TR - 0.9)) / 0.25) * (1 - clamp((t - (t1 - TR)) / 0.15));
+    dotted(ctx, bezPts(P0, C, P1, 0, 0.94), color, pre * 0.9);
+    const u = moveU(t, t1);
+    if (u > 0.02) dotted(ctx, bezPts(P0, C, P1, 0, u), color, 0.55 * (1 - clamp((t - t1) / 0.8)), false);
   }
-  // shirt front cropped in the card: collar at (ox, y0)
-  const SH_S = 1.3;
-  function cardShirt(ctx, ox, y0) { shirt(ctx, ox, y0 - 10, SH_S, { noWings: true }); }
+  function tipAt(t, mvs, start) {
+    let E = start;
+    for (const mv of mvs) { if (t >= mv.t1 - TR) E = bez(mv.P0, mv.C, mv.P1, moveU(t, mv.t1)); }
+    return E;
+  }
+  // the little tag that follows the wide end
+  function tag(ctx, E, txt, color, dx = 80, dy = -55) {
+    const x = clamp(E[0] + dx, CARD.x + 110, CARD.x + CARD.w - 110), y = clamp(E[1] + dy, CARD.y + 80, CARD.y + CARD.h - 40);
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(E[0], E[1]); ctx.lineTo(x, y); ctx.stroke(); ctx.restore();
+    label(ctx, txt, x, y + 10, color);
+  }
+  const SH_S = 1.5;
+  function cardShirt(ctx, ox, y0) { shirt(ctx, ox, y0 - 12, SH_S, { noWings: true }); }
 
   // =============== scenes ===============
   function sceneHook(ctx, t) {
@@ -277,17 +295,16 @@
       ctx.save(); ctx.translate(CX + 150, 655); ctx.rotate(-0.06); ctx.scale(k, k); rr(ctx, -150, -38, 300, 76, 38, INK);
       text(ctx, 'за 5 шагов', 0, 14, { size: 38, weight: 800, color: '#FFFFFF' }); ctx.restore();
     }
-    // a shirt with a loose, swinging tie
-    const sx = CX - 40, sy = 790, s = 0.85;
+    const sx = CX - 40, sy = 770, s = 0.8;
     const sw = Math.max(...ev.shake.map((e) => (t >= e ? Math.exp(-(t - e) * 4) : 0)));
     const swing = Math.sin((t - ev.shake[0]) * 9) * 0.16 * sw;
     shirt(ctx, sx, sy, s, { noWings: true });
     ctx.save(); ctx.translate(sx, sy + 8); ctx.rotate(swing);
-    strip(ctx, [[-22, 0], [-26, 180]], 30, TIE_D); strip(ctx, [[24, 0], [30, 300]], 46, TIE);
+    strip(ctx, [[-22, 0], [-26, 180]], 30, TIE_D); strip(ctx, [[24, 0], [30, 290]], 46, TIE);
     ctx.restore();
     wings(ctx, sx, sy, s);
-    if (t >= T(1)) claude(ctx, t, CX + 300, 1240, 0.55, 'worried');
-    if (t >= T(1)) caption(ctx, ['Сложно?', ['Сейчас покажу', '#FFFFFF', INK]], t, T(1), 1330);
+    if (t >= T(1)) claude(ctx, t, CX + 300, 1150, 0.55, 'worried');
+    if (t >= T(1)) caption(ctx, ['Сложно?', ['Сейчас покажу', '#FFFFFF', INK]], t, T(1), 1250);
   }
 
   function stepBg(ctx, t, st) {
@@ -302,114 +319,157 @@
     cardShirt(ctx, ox, y0);
     body(ox, y0);
     ctx.restore();
-    // window dots stay on top of the shirt
     ['#F07C4F', '#F7D64A', '#9ED8B3'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(CARD.x + 40 + i * 30, CARD.y + 38, 9, 0, 7); ctx.fill(); });
     done();
-    caption(ctx, st.cap, t, st.t + BEAT, 1300);
+    caption(ctx, st.cap, t, st.t + BEAT, CAP_Y);
   }
-  const label = (ctx, str, x, y, color) => { rr(ctx, x - G.measure(ctx, str, 30, F, 800) / 2 - 16, y - 32, G.measure(ctx, str, 30, F, 800) + 32, 46, 14, '#FFFFFF', color, 3); text(ctx, str, x, y, { size: 30, weight: 800, color }); };
+  const label = (ctx, str, x, y, color) => { const w = G.measure(ctx, str, 30, F, 800); rr(ctx, x - w / 2 - 16, y - 33, w + 32, 48, 14, '#FFFFFF', color, 3); text(ctx, str, x, y, { size: 30, weight: 800, color }); };
+  const RED = '#C8402F';
+
+  // ----- geometry of the knot, in card coordinates (ox, y0 = collar) -----
+  const G0 = (ox, y0) => {
+    const p = (x, y) => [ox + x, y0 + y];
+    return {
+      N0: p(-26, 0), NT: p(-30, 280), NT0: p(-30, 360), R0: p(30, 0), WT: p(42, 470), WT0: p(40, 360),
+      X: p(6, 225), L: p(-205, 320), RB: p(205, 285), L2: p(-205, 240), TOP: p(0, -95),
+      p,
+    };
+  };
 
   function scene1(ctx, t, st) {
     stepFrame(ctx, t, st, (ox, y0) => {
-      const nTip = y0 + 250, wTip = y0 + 430;
-      strip(ctx, [[ox - 26, y0], [ox - 30, nTip]], 30, TIE_D);
-      strip(ctx, [[ox + 28, y0], [ox + 40, wTip]], 46, TIE);
-      wings(ctx, ox, y0 - 10, SH_S);
-      // the ruler between the two tips grows tick by tick
-      const M = S.moves.s1; let g = 0; M.forEach((w, i) => { if (t >= w.t) g = lerp(i / 3, (i + 1) / 3, ease.outBack(clamp((t - w.t) / 0.15), 2)); });
-      if (g > 0) {
-        const rx = ox + 130, ya = nTip + 20, yb = lerp(ya, wTip + 20, g);
+      const g = G0(ox, y0);
+      const u = moveU(t, st.m1);
+      const nT = [lerp(g.NT0[0], g.NT[0], u), lerp(g.NT0[1], g.NT[1], u)];
+      const wT = [lerp(g.WT0[0], g.WT[0], u), lerp(g.WT0[1], g.WT[1], u)];
+      strip(ctx, [g.N0, nT], NW, TIE_D);
+      strip(ctx, [g.R0, wT], WW, TIE);
+      wings(ctx, ox, y0 - 12, SH_S);
+      // arrows: narrow up, wide down
+      const pre = clamp((t - (st.m1 - TR - 0.9)) / 0.25) * (1 - clamp((t - st.m1) / 0.2));
+      dotted(ctx, [g.p(-110, 360), g.p(-110, 270)], RED, pre * 0.9);
+      dotted(ctx, [g.p(130, 330), g.p(130, 450)], RED, pre * 0.9);
+      tag(ctx, nT, 'узкий', TIE_D, -150, -70);
+      tag(ctx, wT, 'широкий', TIE, -170, 40);
+      // ruler between the tips, tick by tick
+      let gr = 0; ev.ruler.forEach((r, i) => { if (t >= r) gr = lerp(i / 3, (i + 1) / 3, ease.outBack(clamp((t - r) / 0.15), 2)); });
+      if (gr > 0) {
+        const rx = ox + 150, ya = g.NT[1], yb = lerp(ya, g.WT[1], gr);
         ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(rx - 18, ya); ctx.lineTo(rx + 18, ya); ctx.moveTo(rx, ya); ctx.lineTo(rx, yb); ctx.moveTo(rx - 18, yb); ctx.lineTo(rx + 18, yb); ctx.stroke();
-        ctx.setLineDash([6, 10]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ox - 10, ya); ctx.lineTo(rx - 22, ya); ctx.moveTo(ox + 70, yb); ctx.lineTo(rx - 22, yb); ctx.stroke(); ctx.setLineDash([]);
+        ctx.setLineDash([6, 10]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ox - 10, ya); ctx.lineTo(rx - 22, ya); ctx.moveTo(ox + 75, yb); ctx.lineTo(rx - 22, yb); ctx.stroke(); ctx.setLineDash([]);
       }
-      if (t >= ev.cm30) { const k = stampK(t, ev.cm30); ctx.save(); ctx.translate(ox + 250, (nTip + wTip) / 2 + 40); ctx.scale(k, k); rr(ctx, -95, -42, 190, 76, 24, '#E86A43'); text(ctx, '≈ 30 см', 0, 12, { size: 38, weight: 900, color: '#FFFFFF' }); ctx.restore(); }
-      label(ctx, 'узкий', ox - 150, nTip + 10, '#B8402F');
-      label(ctx, 'широкий', ox + 190, y0 + 200, '#E0574A');
-      ctx.save(); ctx.strokeStyle = '#E0574A'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(ox + 120, y0 + 195); ctx.lineTo(ox + 70, y0 + 215); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(ox - 90, nTip); ctx.lineTo(ox - 52, nTip - 10); ctx.strokeStyle = '#B8402F'; ctx.stroke(); ctx.restore();
+      if (t >= ev.cm30) { const k = stampK(t, ev.cm30); ctx.save(); ctx.translate(ox + 270, (g.NT[1] + g.WT[1]) / 2 + 20); ctx.scale(k, k); rr(ctx, -95, -42, 190, 76, 24, '#E86A43'); text(ctx, '≈ 30 см', 0, 12, { size: 38, weight: 900, color: '#FFFFFF' }); ctx.restore(); }
     });
   }
 
   function scene2(ctx, t, st) {
     stepFrame(ctx, t, st, (ox, y0) => {
-      const M = S.moves.s2;
-      const E = kp(t, [[st.t, [ox + 40, y0 + 430]], [M[0].t, [ox - 150, y0 + 330]], [M[1].t, [ox - 190, y0 + 250]], [M[2].t, [ox + 60, y0 + 230]], [M[3].t, [ox + 190, y0 + 250]]]);
-      const C = kp(t, [[st.t, [ox + 34, y0 + 215]], [M[0].t, [ox + 5, y0 + 170]]]);
-      const behind = t >= M[2].t - 0.05;
-      strip(ctx, [[ox - 26, y0], [ox - 30, y0 + 250]], 30, TIE_D);
-      if (behind) { strip(ctx, [[ox + 28, y0], C, [ox - 160, y0 + 245]], 46, TIE, { tip: false }); strip(ctx, [[ox - 160, y0 + 245], E], 46, TIE, { dashed: true, alpha: 0.75 }); }
-      else strip(ctx, [[ox + 28, y0], C, E], 46, TIE);
-      wings(ctx, ox, y0 - 10, SH_S);
-      arrow(ctx, [[ox + 140, y0 + 420], [ox - 60, y0 + 380], [ox - 200, y0 + 300]], st.accent, (1 - clamp((t - M[0].t) / 0.3)) * clamp((t - st.t - 0.15) / 0.2));
-      arrow(ctx, [[ox - 240, y0 + 300], [ox - 60, y0 + 330], [ox + 200, y0 + 310]], st.accent, t > M[1].t + 0.2 && t < M[3].t + 0.2 ? 0.8 : 0);
-      if (behind) label(ctx, 'сзади', ox + 230, y0 + 330, st.ink);
-      M.forEach((w) => sparkle(ctx, E[0], E[1] - 40, t, w.t, '#F7C531'));
+      const g = G0(ox, y0);
+      const mv1 = { t1: st.m1, P0: g.WT, C: g.p(-40, 470), P1: g.L };
+      const mv2 = { t1: st.m2, P0: g.L, C: g.p(0, 395), P1: g.RB };
+      const E = tipAt(t, [mv1, mv2], g.WT);
+      const u1 = moveU(t, st.m1);
+      const X = [lerp(g.p(36, 235)[0], g.X[0], u1), lerp(g.p(36, 235)[1], g.X[1], u1)];
+      strip(ctx, [g.N0, g.NT], NW, TIE_D);
+      if (t >= st.m2 - TR) {
+        strip(ctx, [g.R0, X, g.L], WW, TIE, { tip: false });
+        strip(ctx, bezPts(g.L, g.p(0, 395), g.RB, 0, moveU(t, st.m2), 16).concat([E]), WW, TIE, { dashed: true, alpha: 0.7 });
+      } else strip(ctx, [g.R0, X, E], WW, TIE);
+      wings(ctx, ox, y0 - 12, SH_S);
+      guide(ctx, t, mv1, st.accent); guide(ctx, t, mv2, st.accent);
+      tag(ctx, E, t >= st.m2 - TR ? 'сзади →' : t >= st.m1 - TR ? '← поверх' : 'широкий', st.ink, t >= st.m2 - TR ? -60 : 60, t >= st.m2 - TR ? 120 : 110);
+      sparkle(ctx, E[0], E[1] - 40, t, st.m1, '#F7C531'); sparkle(ctx, E[0], E[1] - 40, t, st.m2, '#F7C531');
     });
   }
 
   function scene3(ctx, t, st) {
     stepFrame(ctx, t, st, (ox, y0) => {
-      const M = S.moves.s3;
-      const E = kp(t, [[st.t, [ox + 190, y0 + 250]], [M[0].t, [ox - 170, y0 + 215]], [M[1].t, [ox - 20, y0 - 70]], [M[2].t, [ox + 10, y0 + 60]]]);
-      strip(ctx, [[ox - 26, y0], [ox - 30, y0 + 250]], 30, TIE_D);
-      // the wrap around the narrow end (a band across the front)
-      strip(ctx, [[ox + 28, y0], [ox + 5, y0 + 170], [ox - 120, y0 + 220]], 46, TIE, { tip: false });
-      const up = t >= M[1].t - 0.05, tucked = t >= M[2].t - 0.05;
-      strip(ctx, [[ox + 150, y0 + 210], [ox - 60, y0 + 200], E], 46, TIE, { dashed: tucked, alpha: tucked ? 0.75 : 1 });
-      wings(ctx, ox, y0 - 10, SH_S);
-      if (tucked) { ctx.save(); ctx.globalAlpha = 0.9; ctx.strokeStyle = st.accent; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(ox, y0 + 20, 70, 34, 0, 0, 7); ctx.stroke(); ctx.restore(); label(ctx, 'петля', ox + 170, y0 + 20, st.ink); }
-      arrow(ctx, [[ox - 200, y0 + 160], [ox - 140, y0 + 20], [ox - 40, y0 - 90]], st.accent, t > M[0].t + 0.1 && !up ? 0.85 : 0);
-      M.forEach((w) => sparkle(ctx, E[0], E[1] - 40, t, w.t, '#F7C531'));
+      const g = G0(ox, y0);
+      const mv1 = { t1: st.m1, P0: g.RB, C: g.p(0, 205), P1: g.L2 };
+      const mv2 = { t1: st.m2, P0: g.L2, C: g.p(-70, 170), P1: g.TOP };
+      const E = tipAt(t, [mv1, mv2], g.RB);
+      strip(ctx, [g.N0, g.NT], NW, TIE_D);
+      strip(ctx, [g.R0, g.X, g.L], WW, TIE, { tip: false });
+      strip(ctx, bezPts(g.L, g.p(0, 395), g.RB, 0, 1, 16), WW, TIE, { dashed: true, alpha: 0.3, tip: false });
+      if (t < st.m2 - TR) strip(ctx, bezPts(g.RB, g.p(0, 205), g.L2, 0, moveU(t, st.m1), 16).concat([E]), WW, TIE);
+      else {
+        strip(ctx, bezPts(g.RB, g.p(0, 205), g.L2, 0, 1, 16), WW, TIE, { tip: false }); // the band across the front
+        strip(ctx, bezPts(g.L2, g.p(-70, 170), g.TOP, 0, moveU(t, st.m2), 16).concat([E]), WW, TIE, { dashed: true, alpha: lerp(0.7, 0.25, clamp((t - st.m2) / 0.5)) });
+      }
+      wings(ctx, ox, y0 - 12, SH_S);
+      if (t >= st.m2 - 0.1) { // tip pokes out of the loop at the neck
+        strip(ctx, [g.p(0, -20), E], WW, TIE);
+        ctx.save(); ctx.strokeStyle = st.accent; ctx.lineWidth = 7; ctx.globalAlpha = clamp((t - st.m2) / 0.2); ctx.beginPath(); ctx.ellipse(ox, y0 + 15, 80, 36, 0, 0, 7); ctx.stroke(); ctx.restore();
+      }
+      guide(ctx, t, mv1, st.accent); guide(ctx, t, mv2, st.accent);
+      tag(ctx, E, t >= st.m2 - 0.1 ? 'в петлю ↑' : t >= st.m1 - TR ? '← поверх' : 'широкий', st.ink, t >= st.m2 - 0.1 ? 190 : 40, t >= st.m2 - 0.1 ? 40 : 110);
+      sparkle(ctx, E[0], E[1] - 40, t, st.m1, '#F7C531'); sparkle(ctx, E[0], E[1] + 30, t, st.m2, '#F7C531');
     });
   }
 
   function scene4(ctx, t, st) {
     stepFrame(ctx, t, st, (ox, y0) => {
-      const M = S.moves.s4;
-      let tip = y0 + 150; M.slice(0, 3).forEach((w, i) => { if (t >= w.t) tip = lerp([y0 + 150, y0 + 260, y0 + 350][i], [y0 + 260, y0 + 350, y0 + 440][i], ease.outBack(clamp((t - w.t) / 0.2), 1.6)); });
-      const kk = t >= M[3].t ? 1 + 0.25 * pulse(t, M[3].t, 9) : 0.92;
-      tieFront(ctx, ox, y0 + 140, Math.max(tip, y0 + 230), kk);
-      wings(ctx, ox, y0 - 10, SH_S);
-      arrow(ctx, [[ox + 120, y0 + 140], [ox + 120, y0 + 300], [ox + 120, y0 + 420]], st.accent, t < M[2].t + 0.2 ? clamp((t - st.t - 0.15) / 0.2) * 0.85 : 0);
-      if (t >= M[3].t) { sparkle(ctx, ox - 80, y0 + 150, t, M[3].t, '#F7C531'); sparkle(ctx, ox + 80, y0 + 190, t, M[3].t + 0.1, '#F7C531'); label(ctx, 'узел', ox - 180, y0 + 175, st.ink); }
+      const g = G0(ox, y0);
+      const mv1 = { t1: st.m1, P0: g.TOP, C: g.p(10, 150), P1: g.p(0, 380) };
+      const E = tipAt(t, [mv1], g.TOP);
+      const formed = t >= st.m2;
+      if (!formed) {
+        strip(ctx, [g.N0, g.NT], NW, TIE_D);
+        strip(ctx, [g.p(0, -30), E], WW + 6, TIE);
+        // the front band the blade slides UNDER (that's "through the knot")
+        rr(ctx, ox - 115, y0 + 205, 230, 62, 26, TIE, INK, 6);
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(ox - 80, y0 + 255); ctx.lineTo(ox - 40, y0 + 215); ctx.moveTo(ox + 20, y0 + 255); ctx.lineTo(ox + 60, y0 + 215); ctx.stroke(); ctx.restore();
+        if (t > st.m1 - 0.3) label(ctx, 'узелок', ox - 210, y0 + 250, st.ink);
+      } else {
+        const u = ease.outBack(clamp((t - st.m2) / 0.3), 1.6);
+        tieFront(ctx, ox, y0 + 170, lerp(y0 + 380, y0 + 470, u), 1 + 0.25 * pulse(t, st.m2, 9));
+        sparkle(ctx, ox - 90, y0 + 180, t, st.m2, '#F7C531'); sparkle(ctx, ox + 90, y0 + 220, t, st.m2 + 0.1, '#F7C531');
+        label(ctx, 'узел', ox - 200, y0 + 215, st.ink);
+      }
+      wings(ctx, ox, y0 - 12, SH_S);
+      guide(ctx, t, mv1, st.accent);
+      if (!formed) tag(ctx, E, '↓ вниз', st.ink, 140, 40);
     });
   }
 
   function scene5(ctx, t, st) {
     stepFrame(ctx, t, st, (ox, y0) => {
-      const M = S.moves.s5;
-      let ky = y0 + 140; M.forEach((w, i) => { if (t >= w.t) ky = lerp([y0 + 140, y0 + 95, y0 + 55][i], [y0 + 95, y0 + 55, y0 + 25][i], ease.outBack(clamp((t - w.t) / 0.2), 1.8)); });
-      const beltY = y0 + 450;
-      ctx.save(); ctx.setLineDash([16, 12]); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ox - 300, beltY); ctx.lineTo(ox + 300, beltY); ctx.stroke(); ctx.restore();
-      label(ctx, 'ремень', ox + 230, beltY - 22, INK);
-      tieFront(ctx, ox, ky, beltY - 4, 1, clamp((y0 + 140 - ky) / 115));
-      wings(ctx, ox, y0 - 10, SH_S);
-      arrow(ctx, [[ox - 120, y0 + 260], [ox - 120, y0 + 140], [ox - 120, y0 + 40]], st.accent, t < M[2].t + 0.2 ? clamp((t - st.t - 0.15) / 0.2) * 0.85 : 0);
-      if (t >= ev.belt) { check(ctx, ox + 120, beltY - 70, 34, '#3DA36B', popK(t, ev.belt, 0.25)); sparkle(ctx, ox - 90, y0 + 60, t, ev.belt + 0.2, '#F7C531'); }
+      const M = S.moves.s5, beltY = y0 + 455;
+      const ys = [y0 + 170, y0 + 125, y0 + 85, y0 + 45];
+      let ky = ys[0]; M.forEach((w, i) => { if (t >= w.t - 0.4) ky = lerp(ys[i], ys[i + 1], ease.inOutCubic(clamp((t - (w.t - 0.4)) / 0.4))); });
+      ctx.save(); ctx.setLineDash([16, 12]); ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ox - 330, beltY); ctx.lineTo(ox + 330, beltY); ctx.stroke(); ctx.restore();
+      label(ctx, 'ремень', ox + 250, beltY - 24, INK);
+      tieFront(ctx, ox, ky, beltY - 4, 1, clamp((ys[0] - ky) / (ys[0] - ys[3])));
+      wings(ctx, ox, y0 - 12, SH_S);
+      const pre = clamp((t - st.t - 0.3) / 0.25) * (1 - clamp((t - M[2].t) / 0.3));
+      dotted(ctx, [g0(ox, y0, -130, 300), g0(ox, y0, -130, 60)], RED, pre * 0.9);
+      if (t < M[2].t + 0.3) label(ctx, '↑ подтяни', ox - 230, y0 + 180, st.ink);
+      if (t >= ev.belt) { check(ctx, ox + 130, beltY - 75, 36, '#3DA36B', popK(t, ev.belt, 0.25)); sparkle(ctx, ox - 90, y0 + 60, t, ev.belt + 0.2, '#F7C531'); }
     });
   }
+  const g0 = (ox, y0, x, y) => [ox + x, y0 + y];
 
   function sceneOutro(ctx, t) {
     const t0 = S.S.outro[0];
     ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H);
     blobs(ctx, t, 'rgba(247,214,74,0.45)', 'rgba(158,216,179,0.45)');
     const k = stampK(t, t0); ctx.save(); ctx.translate(CX, 380); ctx.scale(k, k); text(ctx, 'Готово!', 0, 0, { size: 140, color: '#E86A43' }); ctx.restore();
-    const cx = CX - 70, hy = 560, s = 0.9;
-    hanger(ctx, cx, hy, 1.1); shirt(ctx, cx, hy + 16, s); hanger(ctx, cx, hy, 1.1);
+    const cx = CX - 70, hy = 540, s = 0.85;
+    hanger(ctx, cx, hy, 1.05); shirt(ctx, cx, hy + 16, s); hanger(ctx, cx, hy, 1.05);
     const tf = clamp((t - (ev.tieLand - 0.45)) / 0.45);
     if (tf > 0) {
       const land = t >= ev.tieLand ? Math.exp(-(t - ev.tieLand) * 8) * Math.sin((t - ev.tieLand) * 30) : 0;
-      tie(ctx, cx, lerp(-400, hy + 34, ease.inQuad(tf)), 0.9, land * 0.08);
+      tie(ctx, cx, lerp(-400, hy + 32, ease.inQuad(tf)), 0.85, land * 0.08);
     }
     if (t >= ev.tieLand) {
       [['узел', BEAT], ['длина', BEAT * 2]].forEach(([w, d], i) => {
         const b = popK(t, ev.tieLand + d, 0.3);
-        ctx.save(); ctx.translate(cx + 320, hy + 200 + i * 110); ctx.rotate(i ? -0.04 : 0.05); ctx.scale(b, b);
+        ctx.save(); ctx.translate(cx + 320, hy + 190 + i * 110); ctx.rotate(i ? -0.04 : 0.05); ctx.scale(b, b);
         rr(ctx, -110, -40, 220, 80, 20, '#FFFFFF', 'rgba(43,43,51,0.12)', 2); check(ctx, -70, 0, 22); text(ctx, w, 20, 11, { size: 32, weight: 800 }); ctx.restore();
       });
     }
-    const by = 1150, sub = t >= ev.subscribe;
+    const by = 1090, sub = t >= ev.subscribe;
     const bk = sub ? 1 + 0.12 * pulse(t, ev.subscribe, 10) : 1 - 0.06 * clamp(1 - Math.abs(t - ev.subscribe + 0.06) / 0.06);
     ctx.save(); ctx.translate(CX, by); ctx.scale(bk, bk);
     rr(ctx, -250, -50, 500, 100, 50, sub ? '#3DA36B' : INK);
@@ -424,7 +484,45 @@
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 36); ctx.lineTo(9, 27); ctx.lineTo(16, 42); ctx.lineTo(22, 39); ctx.lineTo(15, 25); ctx.lineTo(27, 25); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     }
     claude(ctx, t, CX - 320, by + 60, 0.5, t >= ev.subscribe ? 'cheer' : 'happy');
-    text(ctx, 'дальше — как погладить рубашку', CX, by + 140, { size: 36, weight: 800, color: 'rgba(43,43,51,0.6)', alpha: clamp((t - ev.subscribe - 0.3) / 0.4) });
+    text(ctx, 'дальше — как погладить рубашку', CX, by + 130, { size: 36, weight: 800, color: 'rgba(43,43,51,0.6)', alpha: clamp((t - ev.subscribe - 0.3) / 0.4) });
+  }
+
+  // ---------- the progress bar: Старт → Подготовка → Узел → Петля → Готово ----------
+  const BAR_Y = 1400;
+  function stageAt(t) {
+    if (t < T(2)) return { i: 0, t0: 0 };
+    if (t >= S.S.outro[0]) return { i: 5, t0: S.S.outro[0] };
+    const st = S.steps.filter((x) => x.t <= t).pop();
+    const first = S.steps.find((x) => x.stage === st.stage);
+    return { i: st.stage, t0: first.t };
+  }
+  function progressBar(ctx, t) {
+    const { i: cur, t0 } = stageAt(t);
+    const n = S.STAGES.length, x0 = SAFE.x + 80, x1 = SAFE.x + SAFE.w - 80;
+    const xs = S.STAGES.map((_, k) => lerp(x0, x1, k / (n - 1)));
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,60,0.14)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+    rr(ctx, SAFE.x + 6, BAR_Y - 60, SAFE.w - 12, 126, 34, 'rgba(255,255,255,0.94)');
+    ctx.restore();
+    // the track and its fill (slides to the new stage)
+    const prev = Math.max(0, Math.min(cur, n - 1) - 1), target = Math.min(cur, n - 1);
+    const fx = lerp(xs[prev], xs[target], ease.inOutCubic(clamp((t - t0) / 0.45)));
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#E7E2DA'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x0, BAR_Y - 12); ctx.lineTo(x1, BAR_Y - 12); ctx.stroke();
+    ctx.strokeStyle = '#3DA36B'; ctx.beginPath(); ctx.moveTo(x0, BAR_Y - 12); ctx.lineTo(cur === 0 ? x0 : fx, BAR_Y - 12); ctx.stroke();
+    S.STAGES.forEach((name, k) => {
+      const x = xs[k], y = BAR_Y - 12;
+      const done = k < cur || cur === 5, active = k === cur && cur < 5;
+      if (done) check(ctx, x, y, 21, '#3DA36B', k === cur - 1 || cur === 5 ? popK(t, t0 + (cur === 5 ? k * 0.08 : 0), 0.3) : 1);
+      else if (active) {
+        const k2 = popK(t, t0, 0.3) * (1 + 0.12 * Math.max(0, 1 - clock.phase(t) * 4));
+        ctx.save(); ctx.translate(x, y); ctx.scale(k2, k2);
+        ctx.fillStyle = 'rgba(232,106,67,0.22)'; ctx.beginPath(); ctx.arc(0, 0, 32, 0, 7); ctx.fill();
+        ctx.fillStyle = '#E86A43'; ctx.beginPath(); ctx.arc(0, 0, 20, 0, 7); ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, 7); ctx.fill(); ctx.restore();
+      } else { ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#CFC8BD'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.fill(); ctx.stroke(); }
+      text(ctx, name, x, BAR_Y + 46, { size: 24, weight: 800, color: active ? INK : done ? '#2F8C5A' : 'rgba(43,43,51,0.4)' });
+    });
   }
 
   Studio.film({
@@ -438,11 +536,13 @@
       VO = await Studio.loadJSON('out/voice.json');
     },
     draw(ctx, t) {
-      if (t < T(2)) return sceneHook(ctx, t);
-      if (t >= S.S.outro[0]) return sceneOutro(ctx, t);
-      const i = Math.min(4, Math.floor((t - T(2)) / (2 * clock.BAR || 4)));
-      const st = S.steps.filter((x) => x.t <= t).pop();
-      [scene1, scene2, scene3, scene4, scene5][S.steps.indexOf(st)](ctx, t, st);
+      if (t < T(2)) sceneHook(ctx, t);
+      else if (t >= S.S.outro[0]) sceneOutro(ctx, t);
+      else {
+        const st = S.steps.filter((x) => x.t <= t).pop();
+        [scene1, scene2, scene3, scene4, scene5][S.steps.indexOf(st)](ctx, t, st);
+      }
+      progressBar(ctx, t);
     },
     post: { paper: 0, vignette: 0.08, grain: 0.02 },
     fadeOut: 0.8,
