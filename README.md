@@ -1,13 +1,24 @@
-# Jarvis videos
+# «Папа может!» — що де лежить
 
-Короткі вертикальні відео (TikTok / Reels / Shorts), намальовані й озвучені кодом.
+| Папка | Що там |
+|---|---|
+| 📋 **ПЛАН_ВІДЕО.md** | Список тем: ✅ готово, 🔧 у роботі, ⬜ ще не почато |
+| 🎬 **1_ГОТОВІ_ВІДЕО/** | Готові відео (mp4) — викладати в YouTube Shorts і TikTok |
+| 🖼 **2_ОБКЛАДИНКИ/** | Обкладинка до кожного відео (PNG 1080×1920) |
+| 📝 **3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/** | Назва, опис, теги (YouTube) і підпис з хештегами (TikTok) до кожного відео |
+| 👤 **4_АВАТАРКА_І_БАНЕР/** | Аватарка каналу і банер YouTube |
+| 👨 **5_ПЕРСОНАЖ_ПАПА/** | Як виглядає Папа: пози, порівняння, варіанти |
+| 🔊 **6_ЗРАЗКИ_ГОЛОСУ/** | Зразки голосів (обраний — Charlie) |
+| ⚙️ _робоча_кухня/ | Технічна частина: код відео, анімації, звуку, обкладинок. Сюди заглядати не треба |
 
-| # | Відео | Проєкт |
-|---|---|---|
-| 1 | [Как завязать галстук](videos/kak-zavyazat-galstuk.mp4) | [`kak-zavyazat-galstuk/`](kak-zavyazat-galstuk/) |
-| 2 | [Как погладить рубашку](videos/kak-pogladit-rubashku.mp4) | [`kak-pogladit-rubashku/`](kak-pogladit-rubashku/) |
-| 3 | Как завязать шарф | `videos/kak-zavyazat-sharf.mp4` |
+Файли одного відео названі однаково в усіх папках, наприклад `kak-zavyazat-galstuk`:
+`1_ГОТОВІ_ВІДЕО/kak-zavyazat-galstuk.mp4` + `2_ОБКЛАДИНКИ/kak-zavyazat-galstuk.png` + `3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/kak-zavyazat-galstuk.md`.
 
-Як зібрати відео: див. [CLAUDE.md](CLAUDE.md).
+## Готові відео
+| # | Відео | Обкладинка | Тексти |
+|---|---|---|---|
+| 1 | [Как завязать галстук](1_ГОТОВІ_ВІДЕО/kak-zavyazat-galstuk.mp4) | [png](2_ОБКЛАДИНКИ/kak-zavyazat-galstuk.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/kak-zavyazat-galstuk.md) |
+| 2 | [Как погладить рубашку](1_ГОТОВІ_ВІДЕО/kak-pogladit-rubashku.mp4) | [png](2_ОБКЛАДИНКИ/kak-pogladit-rubashku.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/kak-pogladit-rubashku.md) |
+| 3 | [Как завязать шарф](1_ГОТОВІ_ВІДЕО/kak-zavyazat-sharf.mp4) | [png](2_ОБКЛАДИНКИ/kak-zavyazat-sharf.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/kak-zavyazat-sharf.md) |
 
-Шрифт Rubik (OFL), голоси Piper ru_RU (dmitri, irina) з rhasspy/piper-voices.
+Як зібрати відео (для Claude): див. [CLAUDE.md](CLAUDE.md). Шрифт Rubik (OFL).

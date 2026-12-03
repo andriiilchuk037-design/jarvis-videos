@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Cover for YouTube Shorts / TikTok (1080×1920) in the series style.
-// node covers/make-cover.js --out covers/<slug>.png --title1 "КАК ЗАВЯЗАТЬ" --title2 "ГАЛСТУК" --rubric "Стиль" --pill "за 5 шагов" \
-//   [--video <dir>/out/<dir>.mp4 --at 33.2]  (a frame of the finished result, the white card area is cropped automatically)
+// node _робоча_кухня/covers/make-cover.js --out 2_ОБКЛАДИНКИ/<slug>.png --title1 "КАК ЗАВЯЗАТЬ" --title2 "ГАЛСТУК" --rubric "Стиль" --pill "за 5 шагов" \
+//   [--video _робоча_кухня/<dir>/out/<dir>.mp4 --at 33.2]  (a frame of the finished result, the white card area is cropped automatically)
 //   [--still some.png] [--papa] [--bg "#F07C4F" --bg2 "#F5A06A"]
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
 const a = {}; const argv = process.argv.slice(2);
