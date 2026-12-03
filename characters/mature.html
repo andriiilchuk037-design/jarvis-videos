@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c" width="2000" height="760"></canvas>
+<script src="papa2.js"></script><script>
+const ctx=document.getElementById('c').getContext('2d');ctx.fillStyle='#F6EFE6';ctx.fillRect(0,0,2000,760);
+const look={skin:'#EFBE9C',hair:'#8C7F78',hairStyle:'bald',facial:'none',eyes:'#5C7A99',glasses:'rect',age:'mature',top:'tee',topColor:'#24324F'};
+[['idle','smile'],['wave','happy'],['thumbs','happy'],['explain','wow']].forEach(([p,m],i)=>{const x=250+i*500;ctx.fillStyle=['#F5A06A','#B8A6F2','#9ED8B3','#F7D64A'][i];ctx.beginPath();ctx.arc(x,380,230,0,7);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(x,380,230,0,7);ctx.clip();Papa2.draw(ctx,{x:x-10,y:520,s:0.82,look,pose:p,mood:m,t:0.1});ctx.restore();});
+// big face
+</script>

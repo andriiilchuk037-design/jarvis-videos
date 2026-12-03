@@ -9,7 +9,8 @@
   const shade = (hex, k) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(v * k)))); return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join(''); };
 
   // ---------- face ----------
-  const FACE = () => (ctx) => { ctx.moveTo(-88, -50); ctx.bezierCurveTo(-90, -150, 90, -150, 88, -50); ctx.bezierCurveTo(88, 20, 74, 70, 44, 98); ctx.quadraticCurveTo(0, 128, -44, 98); ctx.bezierCurveTo(-74, 70, -88, 20, -88, -50); ctx.closePath(); };
+  let ROUND = false; // bald heads get a rounder, fuller crown
+  const FACE = () => (ctx) => { ctx.moveTo(-88, -50); if (ROUND) ctx.bezierCurveTo(-96, -178, 96, -178, 88, -50); else ctx.bezierCurveTo(-90, -150, 90, -150, 88, -50); ctx.bezierCurveTo(88, 20, 74, 70, 44, 98); ctx.quadraticCurveTo(0, 128, -44, 98); ctx.bezierCurveTo(-74, 70, -88, 20, -88, -50); ctx.closePath(); };
 
   function hairBack(ctx, L) {
     if (L.hairStyle === 'curly') sh(ctx, L.hair, () => { ctx.ellipse(0, -95, 112, 92, 0, Math.PI, 0); ctx.lineTo(104, -30); ctx.lineTo(-104, -30); ctx.closePath(); });
@@ -31,6 +32,13 @@
       cs.forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke(); });
       cs.forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y, r - 4, 0, 7); ctx.fill(); });
       ctx.strokeStyle = HD; ctx.lineWidth = 4; cs.forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x - 4, y + 2, r * 0.45, -0.5, 2); ctx.stroke(); });
+    } else if (L.hairStyle === 'bald') {
+      // a shiny bald top + very short hair around the sides
+      ctx.save(); ctx.beginPath(); FACE()(ctx); ctx.clip();
+      ctx.fillStyle = L.hair; ctx.globalAlpha = 0.5;
+      for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 92, -80); ctx.quadraticCurveTo(d * 70, -60, d * 74, -14); ctx.lineTo(d * 96, -14); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.beginPath(); ctx.ellipse(-34, -122, 30, 13, -0.3, 0, 7); ctx.fill(); ctx.restore();
     } else { // buzz
       sh(ctx, H, () => { ctx.moveTo(-88, -50); ctx.bezierCurveTo(-92, -150, 92, -150, 88, -50); ctx.bezierCurveTo(80, -86, 50, -100, 0, -100); ctx.bezierCurveTo(-50, -100, -80, -86, -88, -50); ctx.closePath(); });
     }
@@ -74,7 +82,21 @@
       ctx.save(); ctx.translate(0, lift); ctx.fillStyle = shade(L.hair, 0.85);
       ctx.beginPath(); ctx.moveTo(d * 16, -50); ctx.quadraticCurveTo(d * 36, -66, d * 62, -54); ctx.quadraticCurveTo(d * 38, -60, d * 18, -43); ctx.closePath(); ctx.fill(); ctx.restore();
     }
-    if (L.glasses) {
+    if (L.age === 'mature') {
+      ctx.save(); ctx.strokeStyle = shade(L.skin, 0.72); ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+      for (const [y, w] of [[-100, 30], [-88, 38]]) { ctx.beginPath(); ctx.moveTo(-w, y); ctx.quadraticCurveTo(0, y - 6, w, y); ctx.stroke(); } // forehead
+      for (const d of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(d * 66, -30); ctx.lineTo(d * 76, -34); ctx.moveTo(d * 66, -22); ctx.lineTo(d * 77, -20); ctx.stroke(); // crow's feet
+        ctx.beginPath(); ctx.moveTo(d * 30, 30); ctx.quadraticCurveTo(d * 46, 42, d * 48, 56); ctx.stroke(); // smile lines
+      }
+      ctx.restore();
+    }
+    if (L.glasses === 'rect') {
+      ctx.save(); ctx.strokeStyle = '#1E1E24'; ctx.lineWidth = 9; ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.lineJoin = 'round';
+      for (const d of [-1, 1]) { ctx.beginPath(); ctx.roundRect(d * 39 - 33, -48, 66, 44, 9); ctx.fill(); ctx.stroke(); }
+      ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-6, -36); ctx.quadraticCurveTo(0, -40, 6, -36); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-72, -40); ctx.lineTo(-90, -38); ctx.moveTo(72, -40); ctx.lineTo(90, -38); ctx.stroke(); ctx.restore();
+    } else if (L.glasses) {
       ctx.save(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.fillStyle = 'rgba(255,255,255,0.18)';
       for (const d of [-1, 1]) { ctx.beginPath(); ctx.roundRect(d * 38 - 31, -50, 62, 50, 20); ctx.fill(); ctx.stroke(); }
       ctx.beginPath(); ctx.moveTo(-7, -30); ctx.quadraticCurveTo(0, -36, 7, -30); ctx.stroke();
@@ -86,7 +108,7 @@
     const { mouth = 0, mood = 'happy' } = o;
     const mo = Math.max(mouth, mood === 'wow' ? 0.7 : mood === 'happy' ? 0.6 : 0);
     if (mo > 0.05) {
-      const h = 8 + 30 * mo, wd = mood === 'wow' ? 20 : 38;
+      const h = 8 + 30 * mo * (L.age === 'mature' ? 0.8 : 1), wd = mood === 'wow' ? 20 : L.age === 'mature' ? 34 : 38;
       const lip = () => { ctx.moveTo(-wd, 56); ctx.quadraticCurveTo(0, 64, wd, 56); ctx.bezierCurveTo(wd - 4, 60 + h * 1.15, -wd + 4, 60 + h * 1.15, -wd, 56); ctx.closePath(); };
       sh(ctx, '#6E2A2A', lip, 0, false);
       ctx.save(); ctx.beginPath(); lip(); ctx.clip();
@@ -98,7 +120,7 @@
   }
 
   function head(ctx, L, o) {
-    ctx.save(); ctx.translate(0, -160);
+    ctx.save(); ctx.translate(0, -160); ROUND = L.hairStyle === 'bald';
     hairBack(ctx, L);
     for (const d of [-1, 1]) { sh(ctx, L.skin, () => ctx.ellipse(d * 90, -4, 18, 26, d * 0.1, 0, 7)); ctx.save(); ctx.strokeStyle = shade(L.skin, 0.75); ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(d * 90, -2, 9, d > 0 ? -1.3 : Math.PI - 1.3 + 2.6 - 2.6 + 0, d > 0 ? 1.3 : Math.PI + 1.3); ctx.stroke(); ctx.restore(); }
     sh(ctx, L.skin, () => FACE()(ctx));
@@ -126,6 +148,9 @@
       sh(ctx, null, () => { ctx.moveTo(-40, -16); ctx.quadraticCurveTo(0, 26, 40, -16); });
       for (const d of [-1, 1]) sh(ctx, C, () => { ctx.moveTo(d * 40, -16); ctx.bezierCurveTo(d * 90, -14, d * 140, 0, d * 140, 40); ctx.lineTo(d * 150, 330); ctx.lineTo(d * 62, 330); ctx.lineTo(d * 58, 90); ctx.lineTo(d * 30, -6); ctx.closePath(); });
       for (const d of [-1, 1]) sh(ctx, shade(C, 0.88), () => { ctx.moveTo(d * 30, -6); ctx.lineTo(d * 58, 90); ctx.lineTo(d * 84, 40); ctx.lineTo(d * 48, -18); ctx.closePath(); }, 5);
+    } else if (L.top === 'tee') {
+      sh(ctx, C, body);
+      sh(ctx, shade(C, 0.85), () => { ctx.moveTo(-44, -16); ctx.quadraticCurveTo(0, 30, 44, -16); ctx.quadraticCurveTo(0, 16, -44, -16); ctx.closePath(); }, 5);
     } else if (L.top === 'denim') {
       sh(ctx, C, body);
       sh(ctx, null, () => { ctx.moveTo(0, 20); ctx.lineTo(0, 330); }, 5);
@@ -178,6 +203,8 @@
     if (front) arm(ctx, L, 1, pose, t);
     ctx.restore();
   }
-  const Papa2 = { draw, DEFAULT };
+  // the channel's main look (chosen by the user): older dad, bald, dark rectangular glasses, navy tee, warm smile
+  const MAIN = { skin: '#EFBE9C', hair: '#8C7F78', hairStyle: 'bald', facial: 'none', eyes: '#5C7A99', glasses: 'rect', age: 'mature', top: 'tee', topColor: '#24324F' };
+  const Papa2 = { draw: (ctx, o = {}) => draw(ctx, { ...o, look: { ...MAIN, ...(o.look || {}) } }), drawRaw: draw, DEFAULT, MAIN };
   if (typeof module !== 'undefined') module.exports = Papa2; else globalThis.Papa2 = Papa2;
 })();

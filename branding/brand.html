@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#888">
 <canvas id="c"></canvas>
-<script src="../characters/papa.js"></script>
+<script src="../characters/papa2.js"></script>
 <script>
 const INK='#2B2B33', CREAM='#F6EFE6', OR='#F07C4F', LAV='#B8A6F2', MINT='#9ED8B3', SAND='#F1D19A', YEL='#F7D64A', PINK='#F4A7B9', SKY='#9CC9F0';
 async function fonts(){ for (const w of ['500','800','900']) for (const [s,r] of [['latin','U+0000-00FF, U+2000-206F'],['cyrillic','U+0400-045F']]) { const f=new FontFace('Rubik',`url(../kak-zavyazat-sharf/fonts/rubik-${s}-${w}-normal.woff2)`,{weight:w,unicodeRange:r}); document.fonts.add(f); await f.load(); } }
@@ -15,7 +15,7 @@ function avatar(N){const c=document.getElementById('c');c.width=c.height=N;const
  // soft cream disc behind him
  ctx.beginPath();ctx.arc(400,430,300,0,7);ctx.fillStyle='rgba(246,239,230,0.9)';ctx.fill();
  ctx.save();ctx.beginPath();ctx.arc(400,400,400,0,7);ctx.clip();
- Papa.draw(ctx,{x:400,y:540,s:1.35,pose:'thumbs',mood:'happy'});ctx.restore();
+ Papa2.draw(ctx,{x:395,y:560,s:1.4,pose:'thumbs',mood:'happy'});ctx.restore();
  sparkle(ctx,640,200,40);sparkle(ctx,165,250,26,'#FFFFFF');
  return c.toDataURL('image/png');}
 
@@ -29,7 +29,7 @@ function banner(){const W=2560,H=1440,c=document.getElementById('c');c.width=W;c
  const bx=700, by=730, br=235;
  ctx.save();ctx.shadowColor='rgba(40,30,60,0.18)';ctx.shadowBlur=40;ctx.shadowOffsetY=14;ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.fillStyle='#F5A06A';ctx.fill();ctx.restore();
  ctx.save();ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.clip();blob(ctx,bx-100,by-110,240,'rgba(247,214,74,0.6)');
- ctx.translate(bx+15,0);ctx.scale(-1,1);Papa.draw(ctx,{x:0,y:by+80,s:0.72,pose:'wave',mood:'happy',t:0.12});ctx.restore();
+ ctx.translate(bx+15,0);ctx.scale(-1,1);Papa2.draw(ctx,{x:0,y:by+95,s:0.74,pose:'wave',mood:'happy',t:0.12});ctx.restore();
  ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.strokeStyle=INK;ctx.lineWidth=8;ctx.stroke();
  const tx=1530;
  txt(ctx,'НОВЫЕ ВИДЕО КАЖДЫЙ ДЕНЬ',tx,610,38,'#E86A43',{w:800});
