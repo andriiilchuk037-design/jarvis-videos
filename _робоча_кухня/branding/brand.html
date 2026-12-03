@@ -32,10 +32,10 @@ function banner(){const W=2560,H=1440,c=document.getElementById('c');c.width=W;c
  ctx.translate(bx+15,0);ctx.scale(-1,1);Papa2.draw(ctx,{x:0,y:by+95,s:0.74,pose:'wave',mood:'happy',t:0.12});ctx.restore();
  ctx.beginPath();ctx.arc(bx,by,br,0,7);ctx.strokeStyle=INK;ctx.lineWidth=8;ctx.stroke();
  const tx=1530;
- txt(ctx,'НОВЫЕ ВИДЕО КАЖДЫЙ ДЕНЬ',tx,610,38,'#E86A43',{w:800});
- txt(ctx,'Папа может!',tx,742,150,INK);
- ctx.save();ctx.translate(tx,830);ctx.rotate(-0.012);ctx.font='800 44px Rubik';const tl='Всему, чему научил бы папа — просто и по шагам';const tw=ctx.measureText(tl).width;rr(ctx,-tw/2-30,-46,tw+60,72,26,INK);txt(ctx,tl,0,7,44,'#FFFFFF',{w:800});ctx.restore();
- const chips=[['Стиль',OR],['Дом',MINT],['Ремонт',SAND],['Кухня',YEL],['Деньги',LAV],['Здоровье',PINK],['Жизнь',SKY]];
+ txt(ctx,'NEW VIDEOS EVERY DAY',tx,610,38,'#E86A43',{w:800});
+ ctx.font='900 150px Rubik';const ttl='Dad Can Do It!';txt(ctx,ttl,tx,742,Math.min(150,150*900/ctx.measureText(ttl).width),INK);
+ ctx.save();ctx.translate(tx,830);ctx.rotate(-0.012);ctx.font='800 44px Rubik';const tl='Everything a dad would teach you — step by step';const tw=ctx.measureText(tl).width;rr(ctx,-tw/2-30,-46,tw+60,72,26,INK);txt(ctx,tl,0,7,44,'#FFFFFF',{w:800});ctx.restore();
+ const chips=[['Style',OR],['Home',MINT],['Fix it',SAND],['Kitchen',YEL],['Money',LAV],['Health',PINK],['Life',SKY]];
  ctx.font='800 32px Rubik';const ws=chips.map(([s])=>ctx.measureText(s).width+48),tot=ws.reduce((a,b)=>a+b,0)+18*(chips.length-1);let x=tx-tot/2;
  chips.forEach(([s,col],i)=>{rr(ctx,x,880,ws[i],52,26,col,INK,4);txt(ctx,s,x+ws[i]/2,917,32,INK,{w:800});x+=ws[i]+18;});
  return c.toDataURL('image/png');}

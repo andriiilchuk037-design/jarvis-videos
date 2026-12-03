@@ -26,7 +26,7 @@ async function cover(o){const c=document.getElementById('c'),ctx=c.getContext('2
  const bg=o.bg||OR, bg2=o.bg2||'#F5A06A';
  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
  blob(ctx,180,300,700,bg2);blob(ctx,950,1500,700,'rgba(247,214,74,0.6)');blob(ctx,900,250,420,'rgba(255,255,255,0.28)');blob(ctx,150,1650,500,'rgba(184,166,242,0.45)');
- const chip=('ПАПА МОЖЕТ! · '+(o.rubric||'')).toUpperCase();ctx.font='800 32px Rubik';const cw=ctx.measureText(chip).width+70;
+ const chip=((o.brand||'Dad Can Do It!')+(o.rubric?' · '+o.rubric:'')).toUpperCase();ctx.font='800 32px Rubik';const cw=ctx.measureText(chip).width+70;
  rr(ctx,W/2-cw/2,270,cw,70,35,'rgba(255,255,255,0.92)');txt(ctx,chip,W/2,317,32,INK,{w:800});
  txt(ctx,o.title1,W/2,480,fitSize(ctx,o.title1,900,130),'#FFFFFF',{stroke:26});
  txt(ctx,o.title2,W/2,670,fitSize(ctx,o.title2,900,210),YEL,{stroke:30});
@@ -40,7 +40,7 @@ async function cover(o){const c=document.getElementById('c'),ctx=c.getContext('2
  ['#F07C4F','#F7D64A','#9ED8B3'].forEach((col,i)=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx-340+i*34,812,11,0,7);ctx.fill();});
  sparkle(ctx,cx+330,790,46);sparkle(ctx,cx-350,1380,32,'#FFFFFF');
  if(o.pill){ctx.font='800 58px Rubik';const pw=ctx.measureText(o.pill).width+90;ctx.save();ctx.translate(cx+170,1440);ctx.rotate(-0.05);rr(ctx,-pw/2,-55,pw,110,55,INK);txt(ctx,o.pill,0,20,58,'#FFFFFF',{w:800});ctx.restore();}
- txt(ctx,o.sub||'просто и по шагам',cx,1580,50,INK,{w:800});
+ txt(ctx,o.sub||'simple, step by step',cx,1580,50,INK,{w:800});
  return c.toDataURL('image/png');}
 window.render=async(o)=>{await fonts();return cover(o);};
 </script>
