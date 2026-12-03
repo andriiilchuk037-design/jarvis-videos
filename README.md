@@ -1,0 +1,11 @@
+# Jarvis videos
+
+Короткі вертикальні відео (TikTok / Reels / Shorts), намальовані й озвучені кодом.
+
+| # | Відео | Проєкт |
+|---|---|---|
+| 2 | [Как погладить рубашку](videos/kak-pogladit-rubashku.mp4) | [`kak-pogladit-rubashku/`](kak-pogladit-rubashku/) |
+
+Як зібрати відео: див. [CLAUDE.md](CLAUDE.md).
+
+Шрифт Rubik (OFL), голоси Piper ru_RU (dmitri, irina) з rhasspy/piper-voices.
