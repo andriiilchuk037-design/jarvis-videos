@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c" width="2000" height="760"></canvas>
+<script src="papa2.js"></script><script>
+const ctx=document.getElementById('c').getContext('2d');ctx.fillStyle='#F6EFE6';ctx.fillRect(0,0,2000,760);
+const items=[[{},'thumbs','З окулярами'],[{glasses:false},'thumbs','Без окулярів'],[{glasses:false},'wave','Без окулярів'],[{glasses:false},'idle','Без окулярів']];
+items.forEach(([look,p,lab],i)=>{const x=250+i*500;ctx.fillStyle=['#F5A06A','#F5A06A','#B8A6F2','#9ED8B3'][i];ctx.beginPath();ctx.arc(x,380,230,0,7);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(x,380,230,0,7);ctx.clip();Papa2.draw(ctx,{x:x-10,y:530,s:0.9,look,pose:p,mood:p==='idle'?'smile':'happy',t:0.1});ctx.restore();
+ ctx.font='700 40px sans-serif';ctx.fillStyle='#2B2B33';ctx.textAlign='center';ctx.fillText(lab,x,700);});
+</script>

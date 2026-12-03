@@ -15,7 +15,7 @@ function avatar(N){const c=document.getElementById('c');c.width=c.height=N;const
  // soft cream disc behind him
  ctx.beginPath();ctx.arc(400,430,300,0,7);ctx.fillStyle='rgba(246,239,230,0.9)';ctx.fill();
  ctx.save();ctx.beginPath();ctx.arc(400,400,400,0,7);ctx.clip();
- Papa2.draw(ctx,{x:395,y:560,s:1.4,pose:'thumbs',mood:'happy'});ctx.restore();
+ Papa2.draw(ctx,{x:395,y:560,s:1.4,pose:'thumbs',mood:'happy',look:window.LOOK||{}});ctx.restore();
  sparkle(ctx,640,200,40);sparkle(ctx,165,250,26,'#FFFFFF');
  return c.toDataURL('image/png');}
 
