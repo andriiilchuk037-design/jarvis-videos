@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c" width="2000" height="760"></canvas>
+<script src="papa2.js"></script><script>
+const ctx=document.getElementById('c').getContext('2d');ctx.fillStyle='#F6EFE6';ctx.fillRect(0,0,2000,760);
+const V=[
+ {skin:'#F1C3A0',hair:'#4A3328',hairStyle:'quiff',facial:'stubble',eyes:'#6B4A2E',top:'tee-overshirt',topColor:'#3E7C6E'},
+ {skin:'#EDBB94',hair:'#2E2420',hairStyle:'side',facial:'beard',eyes:'#4E7FA8',top:'denim',topColor:'#5B86B8'},
+ {skin:'#F3C9A8',hair:'#7A5236',hairStyle:'curly',facial:'none',eyes:'#5E8A5A',glasses:true,top:'sweater',topColor:'#E0874F',top2:'#FFFFFF'},
+ {skin:'#E8B48C',hair:'#3A2A22',hairStyle:'buzz',facial:'beard',eyes:'#6B4A2E',top:'hoodie',topColor:'#7A62E0'},
+];
+const names=['A','B','C','D'], sub=['Сучасний','Класика','Добряк','Спортивний'];
+V.forEach((look,i)=>{const x=250+i*500;ctx.fillStyle=['#F5A06A','#B8A6F2','#9ED8B3','#F7D64A'][i];ctx.beginPath();ctx.arc(x,380,230,0,7);ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(x,380,230,0,7);ctx.clip();Papa2.draw(ctx,{x:x-10,y:520,s:0.82,look,pose:'thumbs',mood:'happy',t:0.1});ctx.restore();
+ ctx.font='900 64px sans-serif';ctx.fillStyle='#2B2B33';ctx.textAlign='center';ctx.fillText(names[i],x,690);ctx.font='700 34px sans-serif';ctx.fillText(sub[i],x,740);});
+</script>
