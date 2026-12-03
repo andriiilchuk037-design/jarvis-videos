@@ -10,3 +10,4 @@
 Як зібрати відео: див. [CLAUDE.md](CLAUDE.md).
 
 Шрифт Rubik (OFL), голоси Piper ru_RU (dmitri, irina) з rhasspy/piper-voices.
+| 3 | Как завязать шарф | `videos/kak-zavyazat-sharf.mp4` |
