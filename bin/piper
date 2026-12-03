@@ -6,6 +6,8 @@ set -euo pipefail
 REAL="$(PATH="$(echo "$PATH" | tr ':' '\n' | grep -v "$(dirname "$0")" | paste -sd:)" command -v piper)"
 model=""; out=""; args=()
 while [ $# -gt 0 ]; do case "$1" in --model) model="$2"; shift 2;; --output_file) out="$2"; shift 2;; *) args+=("$1"); shift;; esac; done
+# PIPER_MODEL=elevenlabs:<voice_id> -> use ElevenLabs instead of piper (keeps Voice.speak + caching working)
+if [[ "$model" == elevenlabs:* ]]; then [ -n "$out" ] && exec "$(dirname "$0")/eleven" "${model#elevenlabs:}" "$out"; exit 0; fi
 [ -z "$out" ] && exec "$REAL" --model "$model" "${args[@]}"
 tmp="$(mktemp --suffix=.wav)"; trap 'rm -f "$tmp"' EXIT
 "$REAL" --model "$model" --output_file "$tmp" --length_scale "${VOICE_SPEED:-0.9}" --noise_scale 0.72 --noise_w 0.95 --sentence_silence 0.12 "${args[@]}" 2>/dev/null

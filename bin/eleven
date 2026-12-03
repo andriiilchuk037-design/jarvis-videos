@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# ElevenLabs TTS: text on stdin -> 48 kHz mono wav. The API key is injected by the session proxy (never stored here).
+# Usage: bin/eleven <voice_id> <out.wav>.  Tuned for CLEAR diction: high stability, low style, slightly slower speed.
+set -euo pipefail
+voice="$1"; out="$2"; text="$(cat)"
+tmp="$(mktemp --suffix=.mp3)"; trap 'rm -f "$tmp"' EXIT
+body=$(python3 -c 'import json,sys,os; print(json.dumps({"text":sys.argv[1],"model_id":os.environ.get("ELEVEN_MODEL","eleven_multilingual_v2"),
+ "voice_settings":{"stability":float(os.environ.get("ELEVEN_STABILITY","0.7")),"similarity_boost":0.85,"style":float(os.environ.get("ELEVEN_STYLE","0.1")),
+ "use_speaker_boost":True,"speed":float(os.environ.get("ELEVEN_SPEED","0.95"))}}))' "$text")
+for i in 1 2 3; do
+  code=$(curl -sS -o "$tmp" -w '%{http_code}' -H 'Content-Type: application/json' -d "$body" \
+    "https://api.elevenlabs.io/v1/text-to-speech/$voice?output_format=mp3_44100_192") && [ "$code" = 200 ] && break
+  sleep $((i*2))
+done
+[ "$code" = 200 ] || { echo "eleven: HTTP $code: $(head -c 300 "$tmp")" >&2; exit 1; }
+# gentle clarity EQ: cut rumble, a little presence, de-ess, light compression
+ffmpeg -v error -y -i "$tmp" -af "highpass=f=80,equalizer=f=250:t=q:w=1:g=-1.5,equalizer=f=3500:t=q:w=1.2:g=2,deesser=i=0.3,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=100:makeup=1.5" -ar 48000 -ac 1 "$out"

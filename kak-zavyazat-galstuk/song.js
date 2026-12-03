@@ -1,6 +1,6 @@
 // THE SONG — renders every sound from the score into out/music.wav.
 const path = require('path');
-process.env.PIPER_MODEL = process.env.PIPER_MODEL || path.join(__dirname, '..', 'voices', 'ru_RU-dmitri-medium.onnx');
+process.env.PIPER_MODEL = process.env.PIPER_MODEL || 'elevenlabs:IKne3meq5aSn9XLyUdCD'; // Charlie (ElevenLabs). Piper fallback: ../voices/ru_RU-dmitri-medium.onnx
 // the 'better voice' wrapper (livelier, +1 semitone, warm EQ, compression) shadows the real piper
 process.env.PATH = path.join(__dirname, '..', 'bin') + path.delimiter + process.env.PATH;
 const Voice = require('./engine/audio/voice');
