@@ -8,7 +8,8 @@
   const INK = '#2B2B33', CREAM = '#F6EFE6', SHIRT = '#DCE9FF', SHIRT_D = '#B9CDEE', WRINKLE = '#7F97C2';
   const F = 'Rubik';
   let VO = null;
-  const CARD = { x: CX - 390, y: 560, w: 780, h: 600 };
+  const CARD = { x: CX - 390, y: 495, w: 780, h: 610 };
+  const CAP_Y = 1205;
   const CARD_C = { x: CX, y: CARD.y + CARD.h / 2 };
 
   // ---------- small helpers ----------
@@ -16,6 +17,7 @@
   const stampK = (t, t0, d = 0.2) => { const a = clamp((t - t0) / d); return a <= 0 ? 0 : 1 + 0.35 * (1 - ease.outCubic(a)); };
   const popK = (t, t0, d = 0.3) => ease.outBack(clamp((t - t0) / d), 2.2);
   const beatSquash = (t) => Math.max(0, 1 - clock.phase(t) * 5);
+  const sineIO = (u) => 0.5 - 0.5 * Math.cos(Math.PI * clamp(u));
   const hop = (t, amp) => amp * Math.sin(Math.PI * clock.phase(t));
 
   function text(ctx, str, x, y, o) { G.text(ctx, str, x, y, { fam: F, weight: 900, color: INK, align: 'center', boil: 0, ...o }); }
@@ -91,7 +93,7 @@
 
   // ---------- the shirt (front or back), unit width ≈ 530 ----------
   const SHIRT_PTS = [[-55, -20], [-160, 10], [-265, 185], [-200, 228], [-140, 125], [-140, 430], [140, 430], [140, 125], [200, 228], [265, 185], [160, 10], [55, -20]];
-  function shirt(ctx, x, y, s, { back = false, rot = 0, sx = 1, sy = 1 } = {}) {
+  function shirt(ctx, x, y, s, { back = false, rot = 0, sx = 1, sy = 1, noWings = false } = {}) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * sx, s * sy);
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.beginPath(); SHIRT_PTS.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.closePath();
@@ -109,14 +111,18 @@
       ctx.beginPath(); ctx.moveTo(0, 15); ctx.lineTo(0, 430); ctx.stroke(); // placket
       for (const by of [70, 150, 230, 310, 390]) { ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(14, by, 9, 0, 7); ctx.fill(); ctx.lineWidth = 4 / s; ctx.stroke(); }
       ctx.lineWidth = 6 / s;
-      for (const d of [-1, 1]) { // collar wings
-        ctx.beginPath(); ctx.moveTo(d * 62, -24); ctx.lineTo(d * 8, 52); ctx.lineTo(0, 12); ctx.lineTo(d * 30, -34); ctx.closePath();
-        ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
-      }
+      if (!noWings) wingsPath(ctx);
       rr(ctx, -90, 200, 60, 70, 10, null, INK, 4 / s); // pocket
     }
     ctx.restore();
   }
+  function wingsPath(ctx) {
+    for (const d of [-1, 1]) { // collar wings
+      ctx.beginPath(); ctx.moveTo(d * 62, -24); ctx.lineTo(d * 8, 52); ctx.lineTo(0, 12); ctx.lineTo(d * 30, -34); ctx.closePath();
+      ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+    }
+  }
+  function wings(ctx, x, y, s) { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.lineWidth = 6 / s; wingsPath(ctx); ctx.restore(); }
   // a point of the shirt in frame coordinates
   const sp = (x, y, s, px, py) => [x + px * s, y + py * s];
 
@@ -202,188 +208,216 @@
     Ch.claude(ctx, o);
   }
 
+  // =============== motion helpers ===============
+  function dotted(ctx, pts, color, alpha, head = true) {
+    if (alpha <= 0.01 || pts.length < 2) return;
+    ctx.save(); ctx.globalAlpha *= alpha; ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.setLineDash([1, 18]); ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.setLineDash([]);
+    if (head) {
+      const [x1, y1] = pts[pts.length - 2], [x2, y2] = pts[pts.length - 1];
+      ctx.translate(x2, y2); ctx.rotate(Math.atan2(y2 - y1, x2 - x1)); ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-12, -16); ctx.lineTo(-12, 16); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  const label = (ctx, str, x, y, color) => { const w = G.measure(ctx, str, 30, F, 800); rr(ctx, x - w / 2 - 16, y - 33, w + 32, 48, 14, '#FFFFFF', color, 3); text(ctx, str, x, y, { size: 30, weight: 800, color }); };
+  function tag(ctx, P, txt, color, dx = 0, dy = -110) {
+    const x = clamp(P[0] + dx, CARD.x + 110, CARD.x + CARD.w - 110), y = clamp(P[1] + dy, CARD.y + 85, CARD.y + CARD.h - 40);
+    label(ctx, txt, x, y + 10, color);
+  }
+  const sample = (fn, u0, u1, n = 20) => Array.from({ length: n + 1 }, (_, i) => fn(lerp(u0, u1, i / n)));
+  const off = (pts, dx, dy) => pts.map(([x, y]) => [x + dx, y + dy]);
+  // the iron glides along path_i (u 0..1) during stroke_i, smoothing a wrinkle per beat and landing on t1
+  const glideU = (t, s) => sineIO(clamp((t - (s.t1 - s.travel)) / s.travel));
+  function ironState(t, strokes, paths, enter) {
+    const s0 = strokes[0];
+    let pos = paths[0](0), lift = 0, dir = [paths[0](1)[0] - paths[0](0)[0], paths[0](1)[1] - paths[0](0)[1]];
+    const g0 = s0.t1 - s0.travel;
+    if (t < g0) { const u = ease.outCubic(clamp((t - (g0 - 0.7)) / 0.7)); pos = [lerp(enter[0], pos[0], u), lerp(enter[1], pos[1], u)]; lift = 1 - u; }
+    strokes.forEach((s, i) => {
+      const g = s.t1 - s.travel;
+      if (t >= g) { const u = glideU(t, s); pos = paths[i](u); const a = paths[i](0), b = paths[i](1); dir = [b[0] - a[0], b[1] - a[1]]; lift = 0; }
+      const nx = strokes[i + 1];
+      if (nx && t > s.t1) { // hop to the start of the next stroke
+        const gN = nx.t1 - nx.travel, h0 = Math.max(s.t1 + 0.1, gN - 0.55);
+        if (t >= h0 && t < gN) { const u = ease.inOutCubic((t - h0) / (gN - h0)); const a = paths[i](1), b = paths[i + 1](0); pos = [lerp(a[0], b[0], u), lerp(a[1], b[1], u) - Math.sin(Math.PI * u) * 60]; lift = Math.sin(Math.PI * u); const c = paths[i + 1](0), d = paths[i + 1](1); dir = [d[0] - c[0], d[1] - c[1]]; }
+      }
+    });
+    return { pos, lift, rot: Math.atan2(dir[1], dir[0]) - Math.PI };
+  }
+  // preview arrow, the smoothed sheen behind the iron, and the wrinkles waiting in its path
+  function strokeFX(ctx, t, s, path, color, wr = {}) {
+    const g = s.t1 - s.travel;
+    const pre = clamp((t - (g - 0.9)) / 0.25) * (1 - clamp((t - g) / 0.2));
+    dotted(ctx, off(sample(path, 0, 1), 0, 75), color, pre * 0.9);
+    const u = glideU(t, s);
+    if (u > 0.01) { ctx.save(); ctx.globalAlpha = 0.55 * (1 - clamp((t - s.t1 - 0.4) / 0.8)); ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 64; ctx.lineCap = 'round'; ctx.beginPath(); sample(path, 0, u).forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore(); }
+    s.clears.forEach((c, k) => {
+      const uc = sineIO(clamp((c.t - g) / s.travel)), [x, y] = path(uc);
+      wrinkle(ctx, x + (wr.dx || 0), y + (wr.dy || 0), wr.len || 56, (wr.rot || 1.3) + (k % 2 ? 0.25 : -0.25), wrAlpha(t, c.t));
+      sparkle(ctx, x, y - 34, t, c.t, '#F7C531');
+    });
+  }
+
   // =============== scenes ===============
   function sceneHook(ctx, t) {
     G.bg(ctx, CREAM); ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H);
     blobs(ctx, t, 'rgba(240,124,79,0.35)', 'rgba(184,166,242,0.4)');
-    // series pill
     const pa = clamp((t - 0.05) / 0.25);
     ctx.save(); ctx.globalAlpha = pa; rr(ctx, CX - 170, 250, 340, 56, 28, '#FFFFFF', 'rgba(43,43,51,0.15)', 2);
     text(ctx, 'СТИЛЬ · ЧАСТЬ 2', CX, 289, { size: 28, weight: 800, color: INK }); ctx.restore();
-    // title words
     const [t1, t2, t3] = ev.titleWords;
     const l1 = 'Как погладить', s1 = fit(ctx, l1, SAFE.w - 40, 110);
     if (t >= t1) {
-      const wYak = G.measure(ctx, 'Как ', s1, F, 900), wFull = G.measure(ctx, l1, s1, F, 900), x0 = CX - wFull / 2;
+      const wA = G.measure(ctx, 'Как ', s1, F, 900), wFull = G.measure(ctx, l1, s1, F, 900), x0 = CX - wFull / 2;
       let k = stampK(t, t1); ctx.save(); ctx.translate(x0 + G.measure(ctx, 'Как', s1, F, 900) / 2, 440); ctx.scale(k, k); G.text(ctx, 'Как', 0, 0, { size: s1, fam: F, weight: 900, color: INK, align: 'center', boil: 0 }); ctx.restore();
-      if (t >= t2) { const wv = wFull - wYak; k = stampK(t, t2); ctx.save(); ctx.translate(x0 + wYak + wv / 2 + 6, 440); ctx.scale(k, k); G.text(ctx, 'погладить', 0, 0, { size: s1, fam: F, weight: 900, color: INK, align: 'center', boil: 0 }); ctx.restore(); }
+      if (t >= t2) { const wv = wFull - wA; k = stampK(t, t2); ctx.save(); ctx.translate(x0 + wA + wv / 2 + 6, 440); ctx.scale(k, k); G.text(ctx, 'погладить', 0, 0, { size: s1, fam: F, weight: 900, color: INK, align: 'center', boil: 0 }); ctx.restore(); }
     }
     if (t >= t3) { const k = stampK(t, t3); ctx.save(); ctx.translate(CX, 590); ctx.scale(k, k); text(ctx, 'рубашку', 0, 0, { size: fit(ctx, 'рубашку', SAFE.w - 80, 170), color: '#E86A43' }); ctx.restore(); }
-    // pill "за 5 шагов"
     if (t >= ev.pill) {
       const k = popK(t, ev.pill, 0.3);
       ctx.save(); ctx.translate(CX + 150, 655); ctx.rotate(-0.06); ctx.scale(k, k); rr(ctx, -150, -38, 300, 76, 38, INK);
       text(ctx, 'за 5 шагов', 0, 14, { size: 38, weight: 800, color: '#FFFFFF' }); ctx.restore();
     }
-    // the crumpled shirt
-    const sx = CX - 40, sy = 820, s = 0.78;
+    const sx = CX - 40, sy = 760, s = 0.78;
     const sh = Math.max(...ev.shake.map((e) => (t >= e ? Math.exp(-(t - e) * 7) : 0)));
     const rot = -0.05 + Math.sin((t - ev.shake[0]) * 40) * 0.05 * sh;
-    const pin = 1;
-    if (pin > 0) {
-      ctx.save(); ctx.translate(sx, sy + 200); ctx.scale(pin, pin); ctx.translate(-sx, -(sy + 200));
-      shirt(ctx, sx, sy, s, { rot, sy: 1 - 0.05 * sh });
-      const W8 = [[-90, 60, 0.4], [60, 40, -0.3], [-40, 180, 0.2], [90, 210, -0.5], [-100, 320, 0.1], [50, 350, 0.6], [-210, 150, 1.0], [210, 150, -1.0], [0, 270, 0.3]];
-      ctx.save(); ctx.translate(sx, sy); ctx.rotate(rot); W8.forEach(([px, py, r]) => wrinkle(ctx, px * s, py * s, 64, r, 1)); ctx.restore();
-      ctx.restore();
-    }
-    if (t >= T(1)) claude(ctx, t, CX + 290, 1240, 0.55, 'worried');
-    if (t >= T(1)) caption(ctx, ['Мнётся?', ['Вот как без заломов', '#FFFFFF', INK]], t, T(1), 1330);
+    shirt(ctx, sx, sy, s, { rot, sy: 1 - 0.05 * sh });
+    const W8 = [[-90, 60, 0.4], [60, 40, -0.3], [-40, 180, 0.2], [90, 210, -0.5], [-100, 320, 0.1], [50, 350, 0.6], [-210, 150, 1.0], [210, 150, -1.0], [0, 270, 0.3]];
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(rot); W8.forEach(([px, py, r]) => wrinkle(ctx, px * s, py * s, 64, r, 1)); ctx.restore();
+    if (t >= T(1)) claude(ctx, t, CX + 300, 1150, 0.55, 'worried');
+    if (t >= T(1)) caption(ctx, ['Мнётся?', ['Вот как без заломов', '#FFFFFF', INK]], t, T(1), 1250);
   }
 
-  function stepBg(ctx, t, st) {
+  function stepFrame(ctx, t, st, body) {
     ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W, H);
     blobs(ctx, t, st.bg2, 'rgba(255,255,255,0.35)');
+    stepHeader(ctx, t, st);
+    const done = card(ctx, t, st.t);
+    ctx.save(); ctx.beginPath(); ctx.roundRect(CARD.x, CARD.y, CARD.w, CARD.h, 36); ctx.clip();
+    body(CARD_C.x, CARD_C.y);
+    ctx.restore();
+    ['#F07C4F', '#F7D64A', '#9ED8B3'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(CARD.x + 40 + i * 30, CARD.y + 38, 9, 0, 7); ctx.fill(); });
+    done();
+    caption(ctx, st.cap, t, st.t + BEAT, CAP_Y);
   }
 
   function scene1(ctx, t, st) {
-    stepBg(ctx, t, st); stepHeader(ctx, t, st);
-    const done = card(ctx, t, st.t);
-    // dial
-    const dx = CARD_C.x - 150, dy = CARD_C.y + 30, R = 150;
-    const angs = [-2.4, -1.6, -0.75, 0.15]; // off, •, ••, •••
-    let idx = 0; ev.dialClicks.forEach((c, i) => { if (t >= c) idx = i + 1; });
-    const lastC = idx ? ev.dialClicks[idx - 1] : 0;
-    const ang = idx ? lerp(angs[idx - 1], angs[idx], ease.outBack(clamp((t - lastC) / 0.12), 2)) : angs[0];
-    ctx.fillStyle = '#F4F1EC'; ctx.beginPath(); ctx.arc(dx, dy, R, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
-    const marks = ['OFF', '•', '••', '•••'];
-    marks.forEach((mk, i) => {
-      const a = angs[i] - Math.PI / 2, mx = dx + Math.cos(a) * (R + 46), my = dy + Math.sin(a) * (R + 46) + 12;
-      text(ctx, mk, mx, my, { size: i ? 44 : 26, weight: 900, color: i === idx ? '#E86A43' : 'rgba(43,43,51,0.45)' });
-    });
-    ctx.save(); ctx.translate(dx, dy); ctx.rotate(ang);
-    rr(ctx, -16, -R + 18, 32, R - 10, 16, INK); ctx.fillStyle = '#E86A43'; ctx.beginPath(); ctx.arc(0, -R + 40, 9, 0, 7); ctx.fill();
-    ctx.restore();
-    ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(dx, dy, 22, 0, 7); ctx.fill();
-    // fabric labels on the right
-    const labels = [['синтетика', 1], ['шёлк · шерсть', 2], ['хлопок · лён', 3]];
-    labels.forEach(([lb, li], i) => {
-      const y = CARD.y + 150 + i * 100, on = idx === li;
-      const k = on ? 1 + 0.08 * pulse(t, ev.dialClicks[li - 1], 8) : 1;
-      ctx.save(); ctx.translate(CARD_C.x + 200, y); ctx.scale(k, k);
-      rr(ctx, -150, -40, 300, 72, 22, on ? '#FDE3D6' : '#F4F1EC', on ? '#E86A43' : null, 4);
-      text(ctx, lb, 0, 9, { size: 34, weight: 800, color: on ? '#C8502B' : 'rgba(43,43,51,0.55)' });
+    stepFrame(ctx, t, st, (ox, cy) => {
+      // the care label, first ("проверь ярлык")
+      const lk = popK(t, st.t + 0.4, 0.3) * (1 - ease.inCubic(clamp((t - (st.m1 - 0.35)) / 0.3))), hl = 1;
+      if (lk > 0.01) {
+        ctx.save(); ctx.translate(ox + 200, cy - 40); ctx.rotate(0.06); ctx.scale(lk * (1 + 0.06 * hl * Math.max(0, 1 - clock.phase(t) * 4)), lk);
+        rr(ctx, -110, -48, 220, 96, 16, '#FFFFFF', hl ? '#E86A43' : 'rgba(43,43,51,0.25)', hl ? 5 : 3);
+        ctx.fillStyle = 'rgba(43,43,51,0.25)'; ctx.beginPath(); ctx.arc(-88, -26, 7, 0, 7); ctx.fill();
+        iron(ctx, -30, 4, 0.3, 0); text(ctx, '•••', 55, 18, { size: 44, weight: 900, color: '#E86A43' });
+        ctx.restore();
+        text(ctx, 'ярлык', ox + 200, cy - 125, { alpha: lk, size: 30, weight: 800, color: '#E86A43' });
+      }
+      const dx = ox - 160, dy = cy + 40, R = 150;
+      const angs = [-2.4, -1.6, -0.75, 0.15];
+      let idx = 0; ev.dialClicks.forEach((c, i) => { if (t >= c) idx = i + 1; });
+      const lastC = idx ? ev.dialClicks[idx - 1] : 0;
+      const ang = idx ? lerp(angs[idx - 1], angs[idx], ease.outBack(clamp((t - lastC) / 0.12), 2)) : angs[0];
+      ctx.fillStyle = '#F4F1EC'; ctx.beginPath(); ctx.arc(dx, dy, R, 0, 7); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
+      ['OFF', '•', '••', '•••'].forEach((mk, i) => {
+        const a = angs[i] - Math.PI / 2, mx = dx + Math.cos(a) * (R + 46), my = dy + Math.sin(a) * (R + 46) + 12;
+        text(ctx, mk, mx, my, { size: i ? 44 : 26, weight: 900, color: i === idx ? '#E86A43' : 'rgba(43,43,51,0.45)' });
+      });
+      ctx.save(); ctx.translate(dx, dy); ctx.rotate(ang);
+      rr(ctx, -16, -R + 18, 32, R - 10, 16, INK); ctx.fillStyle = '#E86A43'; ctx.beginPath(); ctx.arc(0, -R + 40, 9, 0, 7); ctx.fill();
       ctx.restore();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(dx, dy, 22, 0, 7); ctx.fill();
+      [['синтетика', 1], ['шёлк · шерсть', 2], ['хлопок · лён', 3]].forEach(([lb, li], i) => {
+        const y = cy - 125 + i * 92, on = idx === li;
+        const k = on ? 1 + 0.08 * pulse(t, ev.dialClicks[li - 1], 8) : 1;
+        const la = popK(t, st.m1 - 0.3 + i * 0.08, 0.3); if (la <= 0.01) return;
+        ctx.save(); ctx.translate(ox + 200, y); ctx.scale(k * la, k * la);
+        rr(ctx, -150, -40, 300, 72, 22, on ? '#FDE3D6' : '#F4F1EC', on ? '#E86A43' : null, 4);
+        text(ctx, lb, 0, 9, { size: 34, weight: 800, color: on ? '#C8502B' : 'rgba(43,43,51,0.55)' });
+        ctx.restore();
+      });
+      iron(ctx, ox + 230, CARD.y + CARD.h - 60, 0.55, 0);
+      for (const e of ev.steam) steamPuff(ctx, ox + 180, CARD.y + CARD.h - 100, t, e);
     });
-    // iron at the bottom of the card, steaming
-    iron(ctx, CARD_C.x + 210, CARD.y + CARD.h - 60, 0.55, 0);
-    for (const e of ev.steam) steamPuff(ctx, CARD_C.x + 160, CARD.y + CARD.h - 100, t, e);
-    done();
-    caption(ctx, st.cap, t, st.t + BEAT, 1300);
-  }
-
-  function ironPath(t, keys) { // keys: [[t, x, y], ...]
-    if (t <= keys[0][0]) return [keys[0][1], keys[0][2]];
-    for (let i = 1; i < keys.length; i++) {
-      if (t <= keys[i][0]) { const a = ease.inOutQuad((t - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0])); return [lerp(keys[i - 1][1], keys[i][1], a), lerp(keys[i - 1][2], keys[i][2], a)]; }
-    }
-    const k = keys[keys.length - 1]; return [k[1], k[2]];
   }
 
   function scene2(ctx, t, st) {
-    stepBg(ctx, t, st); stepHeader(ctx, t, st);
-    const done = card(ctx, t, st.t);
-    const cx = CARD_C.x, cy = CARD_C.y + 20;
-    // collar laid flat, inside up
-    ctx.beginPath(); ctx.moveTo(cx - 330, cy - 40); ctx.quadraticCurveTo(cx, cy - 120, cx + 330, cy - 40); ctx.lineTo(cx + 300, cy + 70); ctx.quadraticCurveTo(cx, cy + 10, cx - 300, cy + 70); ctx.closePath();
-    ctx.fillStyle = SHIRT; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.stroke();
-    ctx.setLineDash([14, 12]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx - 290, cy - 20); ctx.quadraticCurveTo(cx, cy - 92, cx + 290, cy - 20); ctx.stroke(); ctx.setLineDash([]);
-    text(ctx, 'изнанка', cx, cy + 160, { size: 30, weight: 800, color: 'rgba(43,43,51,0.4)' });
-    const WX = [-230, -160, -90, 230, 160, 90];
-    const wy = (x) => cy - 10 - 55 * (1 - (x / 330) ** 2) + 30;
-    S.collarWr.forEach((w, i) => { wrinkle(ctx, cx + WX[i], wy(WX[i]), 48, 1.3, wrAlpha(t, w.t)); sparkle(ctx, cx + WX[i], wy(WX[i]) - 20, t, w.t, st.accent); });
-    // arrows from the tips to the centre
-    ctx.save(); ctx.globalAlpha = 0.5 * clamp((t - st.t - 0.2) / 0.3); ctx.strokeStyle = st.accent; ctx.lineWidth = 6; ctx.lineCap = 'round';
-    for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(cx + d * 300, cy + 120); ctx.lineTo(cx + d * 70, cy + 120); ctx.lineTo(cx + d * 95, cy + 100); ctx.moveTo(cx + d * 70, cy + 120); ctx.lineTo(cx + d * 95, cy + 140); ctx.stroke(); }
-    ctx.restore();
-    const C = S.collarWr, sw = T(4, 3.25);
-    const [ix, iy] = ironPath(t, [[T(4, 0.5), cx - 420, wy(-330)], [C[0].t, cx + WX[0] + 110, wy(WX[0])], [C[1].t, cx + WX[1] + 110, wy(WX[1])], [C[2].t, cx + WX[2] + 110, wy(WX[2])], [T(4, 2.75), cx + 40, wy(-40)],
-      [T(4, 3.5), cx + 420, wy(330)], [C[3].t, cx + WX[3] - 110, wy(WX[3])], [C[4].t, cx + WX[4] - 110, wy(WX[4])], [C[5].t, cx + WX[5] - 110, wy(WX[5])], [T(5, 2), cx - 40, wy(40)]]);
-    const lift = t > T(4, 2.75) && t < T(4, 3.5) ? Math.sin(Math.PI * (t - T(4, 2.75)) / (T(4, 3.5) - T(4, 2.75))) : 0;
-    ctx.save(); ctx.beginPath(); ctx.rect(CARD.x, CARD.y, CARD.w, CARD.h); ctx.clip();
-    iron(ctx, ix, iy - 10, 0.62, t < sw ? Math.PI : 0, lift);
-    ctx.restore();
-    done();
-    caption(ctx, st.cap, t, st.t + BEAT, 1300);
+    stepFrame(ctx, t, st, (ox, cy) => {
+      const c0 = cy + 10;
+      ctx.beginPath(); ctx.moveTo(ox - 340, c0 - 40); ctx.quadraticCurveTo(ox, c0 - 125, ox + 340, c0 - 40); ctx.lineTo(ox + 310, c0 + 80); ctx.quadraticCurveTo(ox, c0 + 15, ox - 310, c0 + 80); ctx.closePath();
+      ctx.fillStyle = SHIRT; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.setLineDash([14, 12]); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ox - 300, c0 - 20); ctx.quadraticCurveTo(ox, c0 - 95, ox + 300, c0 - 20); ctx.stroke(); ctx.setLineDash([]);
+      text(ctx, 'изнанка', ox, c0 + 190, { size: 30, weight: 800, color: 'rgba(43,43,51,0.4)' });
+      const wy = (x) => c0 + 15 - 60 * (1 - (x / 340) ** 2);
+      const [s1, s2] = S.strokes.s2;
+      const p1 = (u) => { const x = lerp(-290, -50, u); return [ox + x, wy(x)]; };
+      const p2 = (u) => { const x = lerp(290, 50, u); return [ox + x, wy(x)]; };
+      strokeFX(ctx, t, s1, p1, st.accent); strokeFX(ctx, t, s2, p2, st.accent);
+      const I = ironState(t, [s1, s2], [p1, p2], [ox - 520, c0 + 200]);
+      iron(ctx, I.pos[0], I.pos[1] - 6, 0.6, I.rot, I.lift);
+      tag(ctx, I.pos, t < s1.t1 + 0.3 ? 'кончик → центр' : 'центр ← кончик', st.ink, 0, -105);
+    });
   }
 
   function scene3(ctx, t, st) {
-    stepBg(ctx, t, st); stepHeader(ctx, t, st);
-    const done = card(ctx, t, st.t);
-    const cx = CARD_C.x, cy = CARD_C.y + 10;
-    // sleeve: wide at the shoulder (left), narrow at the cuff (right)
-    ctx.lineJoin = 'round';
-    ctx.beginPath(); ctx.moveTo(cx - 340, cy - 120); ctx.lineTo(cx + 190, cy - 70); ctx.lineTo(cx + 190, cy + 80); ctx.lineTo(cx - 340, cy + 130); ctx.closePath();
-    ctx.fillStyle = SHIRT; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
-    rr(ctx, cx + 190, cy - 80, 140, 170, 14, SHIRT_D, INK, 6); // cuff
-    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(cx + 300, cy + 5, 11, 0, 7); ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
-    // the seam along the bottom
-    ctx.save(); ctx.setLineDash([16, 12]); ctx.strokeStyle = st.accent; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx - 330, cy + 110); ctx.lineTo(cx + 180, cy + 62); ctx.stroke(); ctx.restore();
-    text(ctx, 'шов', cx - 80, cy + 170, { size: 30, weight: 800, color: st.ink });
-    const P = [[cx + 230, cy - 20], [cx + 290, cy + 40], [cx + 110, cy], [cx + 10, cy - 10], [cx - 100, cy + 10], [cx - 210, cy - 5]];
-    S.sleeveWr.forEach((w, i) => { wrinkle(ctx, P[i][0], P[i][1], 52, 1.4, wrAlpha(t, w.t)); sparkle(ctx, P[i][0], P[i][1] - 30, t, w.t, st.accent); });
-    const Wr = S.sleeveWr;
-    const keys = [[T(6, 0.5), cx + 520, cy + 10], ...Wr.map((w, i) => [w.t, P[i][0] - 95, P[i][1]]), [T(7, 2.5), cx - 260, cy]];
-    const [ix, iy] = ironPath(t, keys);
-    ctx.save(); ctx.beginPath(); ctx.rect(CARD.x, CARD.y, CARD.w, CARD.h); ctx.clip();
-    iron(ctx, ix, iy - 10, 0.58, 0);
-    ctx.restore();
-    done();
-    caption(ctx, st.cap, t, st.t + BEAT, 1300);
+    stepFrame(ctx, t, st, (ox, cy) => {
+      ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(ox - 350, cy - 125); ctx.lineTo(ox + 190, cy - 75); ctx.lineTo(ox + 190, cy + 85); ctx.lineTo(ox - 350, cy + 135); ctx.closePath();
+      ctx.fillStyle = SHIRT; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke();
+      rr(ctx, ox + 190, cy - 85, 150, 180, 14, SHIRT_D, INK, 6);
+      ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(ox + 310, cy + 5, 11, 0, 7); ctx.fill(); ctx.lineWidth = 4; ctx.stroke();
+      ctx.save(); ctx.setLineDash([16, 12]); ctx.strokeStyle = st.accent; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(ox - 340, cy + 115); ctx.lineTo(ox + 180, cy + 67); ctx.stroke(); ctx.restore();
+      label(ctx, 'шов', ox - 90, cy + 175, st.ink);
+      const [s1, s2] = S.strokes.s3;
+      const p1 = (u) => [ox + lerp(310, 225, u), cy + 5];
+      const p2 = (u) => [ox + lerp(150, -290, u), cy + lerp(10, 15, u)];
+      strokeFX(ctx, t, s1, p1, st.accent, { len: 50 }); strokeFX(ctx, t, s2, p2, st.accent);
+      const I = ironState(t, [s1, s2], [p1, p2], [ox + 560, cy + 220]);
+      iron(ctx, I.pos[0], I.pos[1] - 6, 0.58, I.rot, I.lift);
+      tag(ctx, I.pos, t < s1.t1 + 0.3 ? 'манжета' : '← по шву', st.ink, 0, -125);
+    });
   }
 
   function scene4(ctx, t, st) {
-    stepBg(ctx, t, st); stepHeader(ctx, t, st);
-    const done = card(ctx, t, st.t);
-    const cx = CARD_C.x, s = 0.98, sx = cx, sy = CARD.y + 90;
-    // ironing board behind
-    ctx.beginPath(); ctx.moveTo(cx - 370, sy + 250); ctx.quadraticCurveTo(cx - 300, sy + 150, cx - 120, sy + 150); ctx.lineTo(cx + 370, sy + 160); ctx.lineTo(cx + 370, sy + 340); ctx.lineTo(cx - 120, sy + 350); ctx.quadraticCurveTo(cx - 300, sy + 350, cx - 370, sy + 250);
-    ctx.fillStyle = '#E9E4F5'; ctx.fill();
-    shirt(ctx, sx, sy, s, { back: true });
-    const PW = [[-90, 40], [90, 40], [-60, 180], [60, 220], [-70, 340], [70, 370]];
-    S.backWr.forEach((w, i) => { const [px, py] = sp(sx, sy, s, PW[i][0], PW[i][1]); wrinkle(ctx, px, py, 56, i % 2 ? -0.4 : 0.4, wrAlpha(t, w.t)); sparkle(ctx, px, py - 26, t, w.t, st.accent); });
-    const B = S.backWr;
-    const keys = [[T(8, 0.25), cx + 500, sy + 60], ...B.map((w, i) => { const [px, py] = sp(sx, sy, s, PW[i][0], PW[i][1]); return [w.t, px + 90, py + 10]; }), [T(9, 3), cx + 200, sy + 400]];
-    const [ix, iy] = ironPath(t, keys);
-    ctx.save(); ctx.beginPath(); ctx.rect(CARD.x, CARD.y, CARD.w, CARD.h); ctx.clip();
-    iron(ctx, ix, iy, 0.55, 0.15);
-    ctx.restore();
-    done();
-    caption(ctx, st.cap, t, st.t + BEAT, 1300);
+    stepFrame(ctx, t, st, (ox, cy) => {
+      const s = 0.98, sx = ox, sy = CARD.y + 90;
+      ctx.beginPath(); ctx.moveTo(ox - 370, sy + 250); ctx.quadraticCurveTo(ox - 300, sy + 150, ox - 120, sy + 150); ctx.lineTo(ox + 370, sy + 160); ctx.lineTo(ox + 370, sy + 340); ctx.lineTo(ox - 120, sy + 350); ctx.quadraticCurveTo(ox - 300, sy + 350, ox - 370, sy + 250);
+      ctx.fillStyle = '#E9E4F5'; ctx.fill();
+      shirt(ctx, sx, sy, s, { back: true });
+      const [s1, s2] = S.strokes.s4;
+      const p1 = (u) => sp(sx, sy, s, lerp(-150, 150, u), 45 + 18 * Math.sin(Math.PI * u));
+      const p2 = (u) => sp(sx, sy, s, lerp(-20, 20, u), lerp(150, 390, u));
+      strokeFX(ctx, t, s1, p1, st.accent, { rot: 0.4 }); strokeFX(ctx, t, s2, p2, st.accent, { rot: 0.1, dx: 0 });
+      const I = ironState(t, [s1, s2], [p1, p2], [ox + 560, sy + 60]);
+      iron(ctx, I.pos[0], I.pos[1], 0.55, I.rot, I.lift);
+      tag(ctx, I.pos, t < s1.t1 + 0.3 ? 'плечи' : 'спинка ↓', st.ink, 170, -40);
+    });
   }
 
   function scene5(ctx, t, st) {
-    stepBg(ctx, t, st); stepHeader(ctx, t, st);
-    const done = card(ctx, t, st.t);
-    const cx = CARD_C.x, s = 0.82, hy = CARD.y + 120;
-    // shirt slides down onto the hanger, lands on the beat
-    const fall = clamp((t - (ev.hangerLand - 0.4)) / 0.4);
-    const land = t >= ev.hangerLand ? Math.exp(-(t - ev.hangerLand) * 9) : 0;
-    const sy = lerp(CARD.y - 500, hy + 18, ease.inQuad(fall));
-    ctx.save(); ctx.beginPath(); ctx.rect(CARD.x, CARD.y, CARD.w, CARD.h); ctx.clip();
-    hanger(ctx, cx, hy, 1);
-    shirt(ctx, cx, sy, s, { sy: 1 - 0.06 * land, sx: 1 + 0.04 * land });
-    hanger(ctx, cx, hy, 1); // hook stays in front of the collar
-    // top button gets done up
-    const bk = t >= ev.button ? 1 + 0.6 * pulse(t, ev.button, 8) : 0;
-    if (bk) { ctx.fillStyle = '#E86A43'; ctx.beginPath(); ctx.arc(cx, sy + 14 * s, 10 * bk, 0, 7); ctx.fill(); }
-    ctx.restore();
-    if (t >= ev.button) {
-      check(ctx, cx + 120, hy + 30, 34, '#3DA36B', popK(t, ev.button, 0.25));
-      for (let i = 0; i < 3; i++) sparkle(ctx, cx + [-180, 190, -120][i], hy + [150, 260, 380][i], t, ev.button + 0.25 + i * BEAT / 2, '#F7C531');
-    }
-    done();
-    caption(ctx, st.cap, t, st.t + BEAT, 1300);
+    stepFrame(ctx, t, st, (ox, cy) => {
+      const s = 0.82, hy = CARD.y + 120;
+      const fall = clamp((t - (ev.hangerLand - 0.6)) / 0.6);
+      const land = t >= ev.hangerLand ? Math.exp(-(t - ev.hangerLand) * 9) : 0;
+      const sy = lerp(CARD.y - 520, hy + 18, ease.inQuad(fall));
+      const pre = clamp((t - st.t - 0.3) / 0.25) * (1 - clamp((t - (ev.hangerLand - 0.6)) / 0.2));
+      dotted(ctx, [[ox + 260, CARD.y + 100], [ox + 260, CARD.y + 330]], st.accent, pre * 0.9);
+      hanger(ctx, ox, hy, 1);
+      shirt(ctx, ox, sy, s, { sy: 1 - 0.06 * land, sx: 1 + 0.04 * land });
+      hanger(ctx, ox, hy, 1);
+      if (t < ev.hangerLand) label(ctx, 'на плечики ↓', ox + 210, CARD.y + 380, st.ink);
+      const bk = t >= ev.button ? 1 + 0.6 * pulse(t, ev.button, 8) : 0;
+      if (t > ev.hangerLand + 0.5 && t < ev.button) { // point at the top button
+        const k = 0.5 + 0.5 * Math.max(0, 1 - clock.phase(t) * 3);
+        ctx.save(); ctx.strokeStyle = '#E86A43'; ctx.lineWidth = 6; ctx.globalAlpha = k; ctx.beginPath(); ctx.arc(ox, sy + 14 * s, 26, 0, 7); ctx.stroke(); ctx.restore();
+        label(ctx, 'верхняя пуговица', ox + 190, sy + 10, '#E86A43');
+      }
+      if (bk) { ctx.fillStyle = '#E86A43'; ctx.beginPath(); ctx.arc(ox, sy + 14 * s, 10 * bk, 0, 7); ctx.fill(); }
+      if (t >= ev.button) {
+        check(ctx, ox + 120, hy + 30, 34, '#3DA36B', popK(t, ev.button, 0.25));
+        for (let i = 0; i < 3; i++) sparkle(ctx, ox + [-180, 190, -120][i], hy + [150, 260, 380][i], t, ev.button + 0.25 + i * BEAT / 2, '#F7C531');
+      }
+    });
   }
 
   function sceneOutro(ctx, t) {
@@ -391,25 +425,21 @@
     ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H);
     blobs(ctx, t, 'rgba(247,214,74,0.45)', 'rgba(158,216,179,0.45)');
     const k = stampK(t, t0); ctx.save(); ctx.translate(CX, 380); ctx.scale(k, k); text(ctx, 'Готово!', 0, 0, { size: 140, color: '#E86A43' }); ctx.restore();
-    // shirt on hanger + the tie from the last video drops on
-    const cx = CX - 70, hy = 560, s = 0.9;
-    hanger(ctx, cx, hy, 1.1); shirt(ctx, cx, hy + 16, s); hanger(ctx, cx, hy, 1.1);
+    const cx = CX - 70, hy = 540, s = 0.85;
+    hanger(ctx, cx, hy, 1.05); shirt(ctx, cx, hy + 16, s); hanger(ctx, cx, hy, 1.05);
     const tf = clamp((t - (ev.tieLand - 0.45)) / 0.45);
     if (tf > 0) {
       const land = t >= ev.tieLand ? Math.exp(-(t - ev.tieLand) * 8) * Math.sin((t - ev.tieLand) * 30) : 0;
-      tie(ctx, cx, lerp(-400, hy + 34, ease.inQuad(tf)), 0.9, land * 0.08);
+      tie(ctx, cx, lerp(-400, hy + 32, ease.inQuad(tf)), 0.85, land * 0.08);
     }
-    // little badges
     if (t >= ev.tieLand) {
-      const b = popK(t, ev.tieLand + BEAT, 0.3);
-      ctx.save(); ctx.translate(cx + 320, hy + 200); ctx.rotate(0.05); ctx.scale(b, b);
-      rr(ctx, -125, -40, 250, 80, 20, '#FFFFFF', 'rgba(43,43,51,0.12)', 2); check(ctx, -85, 0, 22); text(ctx, 'рубашка', 20, 11, { size: 32, weight: 800 }); ctx.restore();
-      const b2 = popK(t, ev.tieLand + BEAT * 2, 0.3);
-      ctx.save(); ctx.translate(cx + 320, hy + 310); ctx.rotate(-0.04); ctx.scale(b2, b2);
-      rr(ctx, -125, -40, 250, 80, 20, '#FFFFFF', 'rgba(43,43,51,0.12)', 2); check(ctx, -85, 0, 22); text(ctx, 'галстук', 18, 11, { size: 32, weight: 800 }); ctx.restore();
+      [['рубашка', BEAT], ['галстук', BEAT * 2]].forEach(([w, d], i) => {
+        const b = popK(t, ev.tieLand + d, 0.3);
+        ctx.save(); ctx.translate(cx + 320, hy + 190 + i * 110); ctx.rotate(i ? -0.04 : 0.05); ctx.scale(b, b);
+        rr(ctx, -125, -40, 250, 80, 20, '#FFFFFF', 'rgba(43,43,51,0.12)', 2); check(ctx, -85, 0, 22); text(ctx, w, 20, 11, { size: 32, weight: 800 }); ctx.restore();
+      });
     }
-    // subscribe button with a cursor
-    const by = 1150, sub = t >= ev.subscribe;
+    const by = 1090, sub = t >= ev.subscribe;
     const bk = sub ? 1 + 0.12 * pulse(t, ev.subscribe, 10) : 1 - 0.06 * clamp(1 - Math.abs(t - ev.subscribe + 0.06) / 0.06);
     ctx.save(); ctx.translate(CX, by); ctx.scale(bk, bk);
     rr(ctx, -250, -50, 500, 100, 50, sub ? '#3DA36B' : INK);
@@ -424,7 +454,46 @@
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 36); ctx.lineTo(9, 27); ctx.lineTo(16, 42); ctx.lineTo(22, 39); ctx.lineTo(15, 25); ctx.lineTo(27, 25); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     }
     claude(ctx, t, CX - 320, by + 60, 0.5, t >= ev.subscribe ? 'cheer' : 'happy');
-    text(ctx, 'дальше — ещё больше стиля', CX, by + 140, { size: 38, weight: 800, color: 'rgba(43,43,51,0.6)', alpha: clamp((t - ev.subscribe - 0.3) / 0.4) });
+    text(ctx, 'галстук — в прошлом видео', CX, by + 130, { size: 36, weight: 800, color: 'rgba(43,43,51,0.6)', alpha: clamp((t - ev.subscribe - 0.3) / 0.4) });
+  }
+
+  // ---------- the progress bar: S.STAGES (Старт → … → Готово) ----------
+  const DONE = S.STAGES.length;
+  const BAR_Y = 1400;
+  function stageAt(t) {
+    if (t < T(2)) return { i: 0, t0: 0 };
+    if (t >= S.S.outro[0]) return { i: DONE, t0: S.S.outro[0] };
+    const st = S.steps.filter((x) => x.t <= t).pop();
+    const first = S.steps.find((x) => x.stage === st.stage);
+    return { i: st.stage, t0: first.t };
+  }
+  function progressBar(ctx, t) {
+    const { i: cur, t0 } = stageAt(t);
+    const n = S.STAGES.length, x0 = SAFE.x + 80, x1 = SAFE.x + SAFE.w - 80;
+    const xs = S.STAGES.map((_, k) => lerp(x0, x1, k / (n - 1)));
+    ctx.save();
+    ctx.shadowColor = 'rgba(40,30,60,0.14)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 10;
+    rr(ctx, SAFE.x + 6, BAR_Y - 60, SAFE.w - 12, 126, 34, 'rgba(255,255,255,0.94)');
+    ctx.restore();
+    // the track and its fill (slides to the new stage)
+    const prev = Math.max(0, Math.min(cur, n - 1) - 1), target = Math.min(cur, n - 1);
+    const fx = lerp(xs[prev], xs[target], ease.inOutCubic(clamp((t - t0) / 0.45)));
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#E7E2DA'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x0, BAR_Y - 12); ctx.lineTo(x1, BAR_Y - 12); ctx.stroke();
+    ctx.strokeStyle = '#3DA36B'; ctx.beginPath(); ctx.moveTo(x0, BAR_Y - 12); ctx.lineTo(cur === 0 ? x0 : fx, BAR_Y - 12); ctx.stroke();
+    S.STAGES.forEach((name, k) => {
+      const x = xs[k], y = BAR_Y - 12;
+      const done = k < cur || cur === DONE, active = k === cur && cur < DONE;
+      if (done) check(ctx, x, y, 21, '#3DA36B', k === cur - 1 || cur === DONE ? popK(t, t0 + (cur === DONE ? k * 0.08 : 0), 0.3) : 1);
+      else if (active) {
+        const k2 = popK(t, t0, 0.3) * (1 + 0.12 * Math.max(0, 1 - clock.phase(t) * 4));
+        ctx.save(); ctx.translate(x, y); ctx.scale(k2, k2);
+        ctx.fillStyle = 'rgba(232,106,67,0.22)'; ctx.beginPath(); ctx.arc(0, 0, 32, 0, 7); ctx.fill();
+        ctx.fillStyle = '#E86A43'; ctx.beginPath(); ctx.arc(0, 0, 20, 0, 7); ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(0, 0, 7, 0, 7); ctx.fill(); ctx.restore();
+      } else { ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#CFC8BD'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.fill(); ctx.stroke(); }
+      text(ctx, name, x, BAR_Y + 46, { size: 24, weight: 800, color: active ? INK : done ? '#2F8C5A' : 'rgba(43,43,51,0.4)' });
+    });
   }
 
   Studio.film({
@@ -438,12 +507,15 @@
       VO = await Studio.loadJSON('out/voice.json');
     },
     draw(ctx, t) {
-      if (t < T(2)) return sceneHook(ctx, t);
-      if (t >= S.S.outro[0]) return sceneOutro(ctx, t);
-      const i = Math.min(4, Math.floor((t - T(2)) / (2 * clock.BAR || 4)));
-      const st = S.steps.filter((x) => x.t <= t).pop();
-      [scene1, scene2, scene3, scene4, scene5][S.steps.indexOf(st)](ctx, t, st);
+      if (t < T(2)) sceneHook(ctx, t);
+      else if (t >= S.S.outro[0]) sceneOutro(ctx, t);
+      else {
+        const st = S.steps.filter((x) => x.t <= t).pop();
+        [scene1, scene2, scene3, scene4, scene5][S.steps.indexOf(st)](ctx, t, st);
+      }
+      progressBar(ctx, t);
     },
     post: { paper: 0, vignette: 0.08, grain: 0.02 },
+    fadeOut: 0.8,
   });
 })();
