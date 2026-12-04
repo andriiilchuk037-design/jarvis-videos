@@ -106,7 +106,7 @@
   // ---------- voiceover (Russian, ElevenLabs Charlie) ----------
   const st = steps;
   const vo = [
-    { at: 0.6, text: 'How to tie a scarf in style? The Parisian knot — watch!' },
+    { at: 0.6, text: "Want your scarf to look like this? Here's how." },
     { at: st[0].t + 0.65, text: 'Fold the scarf in half.' },
     { at: st[0].m1 + 0.15, text: 'A loop on one side, the ends on the other.' },
     { at: st[1].t + 0.75, text: 'Drape it around your neck.' },
@@ -118,7 +118,7 @@
     { at: st[4].t + 0.6, text: 'Spread the ends in front.' },
     { at: st[4].m1 + 1.4, text: 'Cozy and stylish!' },
     { at: T(OUTRO) + 0.15, text: 'Done! That is the Parisian knot.' },
-    { at: ev.subscribe + 0.3, text: 'Subscribe — more coming!' },
+    { at: ev.subscribe + 0.3, text: 'What should I teach next? Comment below!' },
   ].map((l) => ({ ...l, who: 'claude' }));
 
   const markers = {

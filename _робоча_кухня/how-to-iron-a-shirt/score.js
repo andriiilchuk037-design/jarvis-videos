@@ -104,7 +104,7 @@
 
   const st = steps;
   const vo = [
-    { at: 0.6, text: 'How to iron a shirt with zero creases? Watch!' },
+    { at: 0.6, text: "Want a shirt this crisp? Here's how — in five steps." },
     { at: st[0].t + 0.15, text: 'First — check the label.' },
     { at: st[0].m1 + 0.02, text: 'Cotton and linen — max heat. Synthetics — barely warm.' },
     { at: st[1].t + 0.1, text: 'Inside out — from the tip to the center.' },
@@ -116,7 +116,7 @@
     { at: st[4].t + 0.25, text: 'Hang it up right away.' },
     { at: st[4].m1 + 0.4, text: 'Do up the top button.' },
     { at: T(OUTRO) + 0.15, text: 'Done! Your shirt looks brand new.' },
-    { at: ev.subscribe + 0.3, text: 'The tie is in the last video. Subscribe!' },
+    { at: ev.subscribe + 0.3, text: 'What should I teach next? Comment below!' },
   ].map((l) => ({ ...l, who: 'claude' }));
 
   const markers = {

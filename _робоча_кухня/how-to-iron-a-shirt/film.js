@@ -40,7 +40,7 @@
 
   function card(ctx, t, t0) {
     const k = lerp(0.88, 1, popK(t, t0, 0.35));
-    ctx.save(); ctx.translate(CARD_C.x, CARD_C.y); ctx.scale(k, k); ctx.translate(-CARD_C.x, -CARD_C.y);
+    ctx.save(); ctx.translate(CARD_C.x, CARD_C.y + 6 * Math.sin((t - t0) * Math.PI)); ctx.rotate(0.006 * Math.sin((t - t0) * Math.PI * 0.5)); ctx.scale(k, k); ctx.translate(-CARD_C.x, -CARD_C.y);
     ctx.save(); ctx.shadowColor = 'rgba(40,30,60,0.18)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
     rr(ctx, CARD.x, CARD.y, CARD.w, CARD.h, 36, '#FFFFFF'); ctx.restore();
     // window dots like a little app
@@ -191,7 +191,8 @@
   }
 
   function stepHeader(ctx, t, st) {
-    text(ctx, st.n, CX, 300, { size: 40, weight: 800, color: st.ink, alpha: 0.7 * clamp((t - st.t) / 0.15) });
+    { const a = clamp((t - st.t) / 0.15), lab = `STEP ${+st.n} / ${S.steps.length}`, w = G.measure(ctx, lab, 30, F, 800) + 48;
+      ctx.save(); ctx.globalAlpha = a; rr(ctx, CX - w / 2, 246, w, 50, 25, 'rgba(255,255,255,0.92)'); text(ctx, lab, CX, 282, { size: 30, weight: 800, color: INK }); ctx.restore(); }
     const size = fit(ctx, st.title, SAFE.w - 40, 128);
     const k = stampK(t, st.t);
     ctx.save(); ctx.translate(CX, 410); ctx.scale(k, k);
@@ -420,11 +421,11 @@
     });
   }
 
-  function sceneOutro(ctx, t) {
+  function sceneOutro(ctx, t, preview = false) {
     const t0 = S.S.outro[0];
     ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H);
     blobs(ctx, t, 'rgba(247,214,74,0.45)', 'rgba(158,216,179,0.45)');
-    const k = stampK(t, t0); ctx.save(); ctx.translate(CX, 380); ctx.scale(k, k); text(ctx, 'Done!', 0, 0, { size: 140, color: '#E86A43' }); ctx.restore();
+    const k = stampK(t, t0); ctx.save(); ctx.translate(CX, 380); ctx.scale(k, k); if (!preview) text(ctx, 'Done!', 0, 0, { size: 140, color: '#E86A43' }); ctx.restore();
     const cx = CX - 70, hy = 540, s = 0.85;
     hanger(ctx, cx, hy, 1.05); shirt(ctx, cx, hy + 16, s); hanger(ctx, cx, hy, 1.05);
     const tf = clamp((t - (ev.tieLand - 0.45)) / 0.45);
@@ -439,6 +440,7 @@
         rr(ctx, -125, -40, 250, 80, 20, '#FFFFFF', 'rgba(43,43,51,0.12)', 2); check(ctx, -85, 0, 22); text(ctx, w, 20, 11, { size: 32, weight: 800 }); ctx.restore();
       });
     }
+    if (preview) return;
     const by = 1090, sub = t >= ev.subscribe;
     const bk = sub ? 1 + 0.12 * pulse(t, ev.subscribe, 10) : 1 - 0.06 * clamp(1 - Math.abs(t - ev.subscribe + 0.06) / 0.06);
     ctx.save(); ctx.translate(CX, by); ctx.scale(bk, bk);
@@ -454,7 +456,8 @@
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 36); ctx.lineTo(9, 27); ctx.lineTo(16, 42); ctx.lineTo(22, 39); ctx.lineTo(15, 25); ctx.lineTo(27, 25); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     }
     claude(ctx, t, CX - 320, by + 60, 0.5, t >= ev.subscribe ? 'cheer' : 'happy');
-    text(ctx, 'the tie — in the last video', CX, by + 130, { size: 36, weight: 800, color: 'rgba(43,43,51,0.6)', alpha: clamp((t - ev.subscribe - 0.3) / 0.4) });
+    { const q = 'What should Dad teach next? Comment!', qa = clamp((t - ev.subscribe - 0.3) / 0.4);
+      text(ctx, q, CX, by + 140, { size: fit(ctx, q, SAFE.w - 60, 38, 800), weight: 800, color: INK, alpha: qa }); }
   }
 
   // ---------- the progress bar: S.STAGES (Старт → … → Готово) ----------
@@ -496,6 +499,20 @@
     });
   }
 
+  // ---------- the first 1.5 s: the finished result + a promise (stops the scroll) ----------
+  const PREVIEW_END = T(0, 2), PROMISE = 'In 40 seconds';
+  function scenePreview(ctx, t) {
+    sceneOutro(ctx, S.S.outro[0] + 2.0 + t * 0.8, true);
+    const k = stampK(t, 0); ctx.save(); ctx.translate(CX, 380); ctx.scale(k, k);
+    text(ctx, PROMISE, 0, 0, { size: fit(ctx, PROMISE, SAFE.w - 40, 124), color: '#E86A43' }); ctx.restore();
+    if (t >= T(0, 1)) {
+      const b = popK(t, T(0, 1), 0.3); ctx.save(); ctx.translate(CX, 1150); ctx.scale(b, b);
+      rr(ctx, -200, -46, 400, 92, 46, INK); text(ctx, 'Watch how', -24, 16, { size: 44, weight: 800, color: '#FFFFFF' });
+      const yb = 4 * Math.sin(t * 12); ctx.fillStyle = '#F7D64A'; ctx.beginPath(); ctx.moveTo(130, -10 + yb); ctx.lineTo(166, -10 + yb); ctx.lineTo(148, 14 + yb); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+
   Studio.film({
     async init() {
       const faces = [];
@@ -507,6 +524,7 @@
       VO = await Studio.loadJSON('out/voice.json');
     },
     draw(ctx, t) {
+      if (t < PREVIEW_END) { scenePreview(ctx, t); return; }
       if (t < T(2)) sceneHook(ctx, t);
       else if (t >= S.S.outro[0]) sceneOutro(ctx, t);
       else {

@@ -96,7 +96,7 @@
   // ---------- voiceover (English, ElevenLabs Charlie) ----------
   const st = steps;
   const vo = [
-    { at: 0.6, text: 'Bulb burned out? Let me show you how to change it — safely.' },
+    { at: 0.6, text: "Here's how to change a bulb safely — in one minute." },
     { at: st[0].m1 - 1.50, text: 'First, switch the light off.' },
     { at: st[0].m2 - 1.22, text: 'For a lamp, just unplug it.' },
     { at: st[0].m2 + 0.35, text: 'No power, no shock.' },
@@ -116,7 +116,7 @@
     { at: st[5].m2 - 1.68, text: 'Switch it on, and — light!' },
     { at: st[5].m2 + 0.35, text: 'Snug, not too tight.' },
     { at: T(OUTRO) + 0.15, text: 'Done! You just changed a bulb, safely.' },
-    { at: ev.subscribe + 0.3, text: 'Subscribe — next up, sewing on a button!' },
+    { at: ev.subscribe + 0.3, text: 'What should I teach you next? Comment — and subscribe!' },
   ].map((l) => ({ ...l, who: 'claude' }));
 
   const markers = {

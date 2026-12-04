@@ -1,10 +1,10 @@
 1
-00:00:00,600 --> 00:00:02,890
-How to tie a scarf in style?
+00:00:00,600 --> 00:00:02,250
+Want your scarf to look like this?
 
 2
-00:00:02,890 --> 00:00:04,760
-The Parisian knot — watch!
+00:00:02,250 --> 00:00:03,130
+Here's how.
 
 3
 00:00:05,150 --> 00:00:06,570
@@ -51,5 +51,5 @@ Cozy and stylish!
 Done! That is the Parisian knot.
 
 14
-00:00:38,800 --> 00:00:40,580
-Subscribe — more coming!
+00:00:38,800 --> 00:00:41,410
+What should I teach next? Comment below!

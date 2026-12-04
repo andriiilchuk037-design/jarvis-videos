@@ -1,10 +1,10 @@
 1
-00:00:00,600 --> 00:00:03,240
-How to iron a shirt with zero creases?
+00:00:00,600 --> 00:00:02,080
+Want a shirt this crisp?
 
 2
-00:00:03,240 --> 00:00:03,730
-Watch!
+00:00:02,080 --> 00:00:04,220
+Here's how — in five steps.
 
 3
 00:00:04,650 --> 00:00:06,370
@@ -59,5 +59,5 @@ Do up the top button.
 Done! Your shirt looks brand new.
 
 16
-00:00:38,800 --> 00:00:41,220
-The tie is in the last video. Subscribe!
+00:00:38,800 --> 00:00:41,170
+What should I teach next? Comment below!

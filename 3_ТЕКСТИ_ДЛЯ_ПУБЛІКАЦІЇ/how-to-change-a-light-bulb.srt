@@ -1,10 +1,10 @@
 1
-00:00:00,600 --> 00:00:01,500
-Bulb burned out?
+00:00:00,600 --> 00:00:02,360
+Here's how to change a bulb safely —
 
 2
-00:00:01,500 --> 00:00:04,360
-Let me show you how to change it — safely.
+00:00:02,360 --> 00:00:03,660
+in one minute.
 
 3
 00:00:06,000 --> 00:00:07,850
@@ -83,5 +83,9 @@ Snug, not too tight.
 Done! You just changed a bulb, safely.
 
 22
-00:00:56,800 --> 00:00:59,670
-Subscribe — next up, sewing on a button!
+00:00:56,800 --> 00:00:58,080
+What should I teach you next?
+
+23
+00:00:58,080 --> 00:00:59,820
+Comment — and subscribe!

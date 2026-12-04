@@ -108,7 +108,7 @@
   // ---------- voiceover (Russian, piper ru_RU-dmitri via bin/piper) ----------
   const st = steps;
   const vo = [
-    { at: 0.6, text: 'How to tie a tie? Easy — just follow me!' },
+    { at: 0.6, text: "Want a knot this sharp? Here's how — in five steps." },
     { at: st[0].t + 0.15, text: 'Drape the tie around your neck.' },
     { at: st[0].m1 + 0.15, text: 'Wide end on the right — about twelve inches lower.' },
     { at: st[1].t + 0.65, text: 'Over the narrow end — to the left.' },
@@ -120,7 +120,7 @@
     { at: st[4].t + 0.15, text: 'Hold the narrow end and slide the knot up to the collar.' },
     { at: T(s5.bar + 1, 3) + 0.15, text: 'The tip should just touch your belt.' },
     { at: T(OUTRO) + 0.15, text: 'Done! Now you know how to tie a tie.' },
-    { at: ev.subscribe + 0.3, text: 'Next up — the shirt. Subscribe!' },
+    { at: ev.subscribe + 0.3, text: 'What should I teach next? Comment below!' },
   ].map((l) => ({ ...l, who: 'claude' }));
 
   const markers = {

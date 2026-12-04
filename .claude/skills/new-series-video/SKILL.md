@@ -10,10 +10,18 @@ description: Make the next episode for the "Dad Can Do It!" channel (9:16, ENGLI
 ## 0. Підготовка (2 хв)
 ```bash
 cd _робоча_кухня                                # уся технічна частина тут (корінь репо — лише готові матеріали)
-cp -r how-to-tie-a-scarf <slug> && rm -rf <slug>/out   # rsync відсутній; беремо АНГЛІЙСЬКУ версію як основу
+mkdir <slug> && (cd how-to-sew-on-a-button && tar cf - --exclude=out .) | (cd <slug> && tar xf -)   # основа — найновіше відео (v3 + v4-фішки)
 # bash scripts/get-voice.sh — лише якщо потрібен запасний голос Piper
 ```
 Скіл `animation-studio` (plugin) — довідка рушія, якщо треба нова функція.
+
+## v4-фішки утримання (з аналітики YouTube 05.12: 63% гортали в перші 2 с) — ОБОВ'ЯЗКОВО
+- **Перші 1.5 с — готовий результат**: `scenePreview` малює `sceneOutro(ctx, outro+2.0+t*0.8, true)` (без «Done!» і кнопки) + великий `PROMISE` ('In 1 minute') + пілюля «Watch how ▾» на T(0,1). Хук з'являється на `PREVIEW_END = T(0,2)`.
+  Тому фінальна сцена має красиво показувати результат (предмет + 2 чипи-переваги) вже на outro+2 с.
+- Перша фраза VO — обіцянка результату: «Here's how to … — in one minute.» (≤ 3.5 с).
+- Над заголовком кроку — пілюля «STEP n / 6» (у `stepHeader`).
+- Картка легко гойдається (у `card()`), щоб у паузах був рух.
+- Фінал: напис «What should Dad teach next? Comment!» і VO «What should I teach you next? Comment — and subscribe!» (на ev.subscribe + 0.3).
 
 ## 1. Сценарій → `score.js`
 - Тему бери з `ПЛАН_ВІДЕО.md` у корені (перший ⬜ → 🔧; наприкінці ✅ + шлях до mp4, закомітити план разом з відео).

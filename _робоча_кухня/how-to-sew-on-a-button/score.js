@@ -96,7 +96,7 @@
   // ---------- voiceover (English, ElevenLabs Charlie) ----------
   const st = steps;
   const vo = [
-    { at: 0.6, text: 'Button fell off? Let me show you how to sew it back on.' },
+    { at: 0.6, text: "Here's how to sew a button on for good — in one minute." },
     { at: st[0].m1 - 2.15, text: 'First, cut about two feet of thread.' },
     { at: st[0].m2 - 2.07, text: 'Thread the needle, then knot the ends.' },
     { at: st[0].m2 + 0.35, text: 'Double thread is stronger.' },
@@ -116,7 +116,7 @@
     { at: st[5].m2 - 2.15, text: 'Tie three tiny knots, then cut.' },
     { at: st[5].m2 + 0.35, text: "It's on for good." },
     { at: T(OUTRO) + 0.15, text: 'Done! You just sewed on a button.' },
-    { at: ev.subscribe + 0.3, text: 'Subscribe — next up, the perfect fried egg!' },
+    { at: ev.subscribe + 0.3, text: 'What should I teach you next? Comment — and subscribe!' },
   ].map((l) => ({ ...l, who: 'claude' }));
 
   const markers = {

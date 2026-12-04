@@ -1,10 +1,10 @@
 1
-00:00:00,600 --> 00:00:01,510
-Button fell off?
+00:00:00,600 --> 00:00:02,350
+Here's how to sew a button on for good —
 
 2
-00:00:01,510 --> 00:00:03,830
-Let me show you how to sew it back on.
+00:00:02,350 --> 00:00:03,690
+in one minute.
 
 3
 00:00:05,350 --> 00:00:07,850
@@ -83,9 +83,9 @@ It's on for good.
 Done! You just sewed on a button.
 
 22
-00:00:56,800 --> 00:00:58,210
-Subscribe — next up,
+00:00:56,800 --> 00:00:58,100
+What should I teach you next?
 
 23
-00:00:58,210 --> 00:00:59,740
-the perfect fried egg!
+00:00:58,100 --> 00:00:59,820
+Comment — and subscribe!
