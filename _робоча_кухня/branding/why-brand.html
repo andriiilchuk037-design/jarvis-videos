@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#888">
+<canvas id="c"></canvas>
+<script>
+// "Why It Works" — blueprint look: navy, fine grid, teal lines, yellow accents.
+const NAVY='#13233F', NAVY2='#1B3157', GRID='rgba(140,200,255,0.10)', TEAL='#5EE6D0', YEL='#FFD24A', WHITE='#F4F7FB', CORAL='#FF7A59';
+async function fonts(){ for (const w of ['500','800','900']) { const f=new FontFace('Rubik',`url(../how-to-sew-on-a-button/fonts/rubik-latin-${w}-normal.woff2)`,{weight:w}); document.fonts.add(f); await f.load(); } }
+function bg(ctx,W,H,step){ctx.fillStyle=NAVY;ctx.fillRect(0,0,W,H);const g=ctx.createRadialGradient(W*0.5,H*0.45,0,W*0.5,H*0.45,Math.max(W,H)*0.7);g.addColorStop(0,NAVY2);g.addColorStop(1,'rgba(19,35,63,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle=GRID;ctx.lineWidth=2;for(let x=0;x<W;x+=step){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=step){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+ ctx.strokeStyle='rgba(140,200,255,0.05)';ctx.lineWidth=1;for(let x=0;x<W;x+=step/4){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=step/4){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}}
+function gear(ctx,x,y,r,teeth,rot,color,lw){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.beginPath();for(let i=0;i<teeth*2;i++){const a0=i*Math.PI/teeth,a1=(i+1)*Math.PI/teeth,R=i%2?r:r*1.18;ctx.arc(0,0,R,a0+0.04,a1-0.04);}ctx.closePath();ctx.strokeStyle=color;ctx.lineWidth=lw;ctx.lineJoin='round';ctx.stroke();ctx.beginPath();ctx.arc(0,0,r*0.38,0,7);ctx.stroke();ctx.restore();}
+// the logo mark: a big "?" whose dot is a gear, inside a ring
+function mark(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.strokeStyle='rgba(94,230,208,0.35)';ctx.lineWidth=6;ctx.setLineDash([2,18]);ctx.beginPath();ctx.arc(0,0,300,0,7);ctx.stroke();ctx.setLineDash([]);
+ ctx.strokeStyle=TEAL;ctx.lineWidth=10;ctx.beginPath();ctx.arc(0,0,262,0,7);ctx.stroke();
+ // question mark
+ ctx.strokeStyle=WHITE;ctx.lineWidth=54;ctx.beginPath();ctx.arc(0,-70,95,Math.PI*1.05,Math.PI*2.25);ctx.quadraticCurveTo(0,10,0,55);ctx.stroke();
+ gear(ctx,0,150,34,8,0.2,YEL,16);
+ // dimension ticks
+ ctx.strokeStyle=TEAL;ctx.lineWidth=5;for(let i=0;i<24;i++){const a=i*Math.PI/12,r0=i%6?272:262,r1=i%6?286:300;ctx.beginPath();ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);ctx.stroke();}
+ ctx.restore();}
+function txt(ctx,s,x,y,size,color,{w=900,align='center',ls=0}={}){ctx.font=`${w} ${size}px Rubik`;ctx.textAlign=align;ctx.textBaseline='alphabetic';if(ls)ctx.letterSpacing=ls+'px';ctx.fillStyle=color;ctx.fillText(s,x,y);ctx.letterSpacing='0px';}
+// small line icons for the banner
+function plane(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle=TEAL;ctx.lineWidth=6/s*s;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(-90,0);ctx.lineTo(80,-8);ctx.quadraticCurveTo(105,0,80,8);ctx.lineTo(-90,0);ctx.moveTo(0,-4);ctx.lineTo(-30,-70);ctx.lineTo(-10,-70);ctx.lineTo(30,-6);ctx.moveTo(0,4);ctx.lineTo(-30,70);ctx.lineTo(-10,70);ctx.lineTo(30,6);ctx.moveTo(-80,0);ctx.lineTo(-95,-30);ctx.lineTo(-82,-30);ctx.lineTo(-66,0);ctx.stroke();ctx.restore();}
+function heartI(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle=CORAL;ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,40);ctx.bezierCurveTo(-80,-10,-40,-80,0,-38);ctx.bezierCurveTo(40,-80,80,-10,0,40);ctx.stroke();ctx.beginPath();ctx.moveTo(-60,0);ctx.lineTo(-20,0);ctx.lineTo(-8,-22);ctx.lineTo(8,18);ctx.lineTo(18,0);ctx.lineTo(60,0);ctx.stroke();ctx.restore();}
+function coin(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle=YEL;ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,0,55,0,7);ctx.stroke();ctx.beginPath();ctx.arc(0,0,40,0,7);ctx.stroke();txt(ctx,'$',0,22,60,YEL,{w:800});ctx.restore();}
+function atom(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle=WHITE;ctx.lineWidth=5;for(const r of [0,1.05,2.1]){ctx.beginPath();ctx.ellipse(0,0,70,24,r,0,7);ctx.stroke();}ctx.fillStyle=YEL;ctx.beginPath();ctx.arc(0,0,11,0,7);ctx.fill();ctx.restore();}
+function bolt(ctx,x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.strokeStyle=YEL;ctx.lineWidth=6;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(10,-70);ctx.lineTo(-30,10);ctx.lineTo(0,10);ctx.lineTo(-10,70);ctx.lineTo(30,-10);ctx.lineTo(0,-10);ctx.closePath();ctx.stroke();ctx.restore();}
+
+function avatar(N){const c=document.getElementById('c');c.width=c.height=N;const ctx=c.getContext('2d');ctx.scale(N/800,N/800);bg(ctx,800,800,100);mark(ctx,400,400,1.15);return c.toDataURL('image/png');}
+function banner(){const W=2560,H=1440,c=document.getElementById('c');c.width=W;c.height=H;const ctx=c.getContext('2d');bg(ctx,W,H,120);
+ // safe area for all devices: 1546 x 423 centred (507..2053 x 509..932)
+ gear(ctx,240,260,120,12,0.1,'rgba(94,230,208,0.25)',8);gear(ctx,2330,1180,150,14,0.3,'rgba(94,230,208,0.22)',8);gear(ctx,2420,330,80,10,0,'rgba(255,210,74,0.3)',7);
+ plane(ctx,2240,640,1.1);heartI(ctx,330,700,1.0);coin(ctx,1980,1120,1.0);atom(ctx,560,1150,1.0);bolt(ctx,2250,1000,0.8);
+ mark(ctx,700,720,0.5);
+ txt(ctx,'WHY IT WORKS',1475,735,132,WHITE,{ls:5});
+ ctx.fillStyle=YEL;ctx.fillRect(1010,770,930,10);
+ txt(ctx,'Everyday wonders, simply explained.',1475,860,56,TEAL,{w:800});
+ return c.toDataURL('image/png');}
+window.render=async(kind)=>{await fonts();return kind==='avatar'?avatar(800):banner();};
+</script>
