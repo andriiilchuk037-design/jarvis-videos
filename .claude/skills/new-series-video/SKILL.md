@@ -5,9 +5,9 @@ description: Make the next episode for the "Dad Can Do It!" channel (9:16, ENGLI
 
 # Нове відео «Dad Can Do It!» — швидкий рецепт
 
-**Нумерація готових файлів:** `NN_<slug>` у `1_ГОТОВІ_ВІДЕО/`, `2_ОБКЛАДИНКИ/`, `3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/`, де NN = номер рядка в ПЛАН_ВІДЕО.md двома цифрами (06_how-to-fry-the-perfect-egg.mp4). Папка в `_робоча_кухня/` — без номера.
+**Нумерація готових файлів:** `NN_<slug>` у `КАНАЛ_1_DAD_CAN_DO_IT/1_ГОТОВІ_ВІДЕО/`, `КАНАЛ_1_DAD_CAN_DO_IT/2_ОБКЛАДИНКИ/`, `КАНАЛ_1_DAD_CAN_DO_IT/3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/`, де NN = номер рядка в КАНАЛ_1_DAD_CAN_DO_IT/ПЛАН_ВІДЕО.md двома цифрами (06_how-to-fry-the-perfect-egg.mp4). Папка в `_робоча_кухня/` — без номера.
 
-**Мова відео — англійська** (з 2026-12-03; російські версії — в `0_АРХІВ_РОСІЙСЬКОЮ/`). Назви папок/файлів — англійські slug-и: `how-to-change-a-light-bulb`.
+**Мова відео — англійська** (з 2026-12-03; російські версії — в `КАНАЛ_1_DAD_CAN_DO_IT/0_АРХІВ_РОСІЙСЬКОЮ/`). Назви папок/файлів — англійські slug-и: `how-to-change-a-light-bulb`.
 
 ## 0. Підготовка (2 хв)
 ```bash
@@ -26,7 +26,7 @@ mkdir <slug> && (cd how-to-sew-on-a-button && tar cf - --exclude=out .) | (cd <s
 - Фінал: напис «What should Dad teach next? Comment!» і VO «What should I teach you next? Comment — and subscribe!» (на ev.subscribe + 0.3).
 
 ## 1. Сценарій → `score.js`
-- Тему бери з `ПЛАН_ВІДЕО.md` у корені (перший ⬜ → 🔧; наприкінці ✅ + шлях до mp4, закомітити план разом з відео).
+- Тему бери з `КАНАЛ_1_DAD_CAN_DO_IT/ПЛАН_ВІДЕО.md` (перший ⬜ → 🔧; наприкінці ✅ + шлях до mp4, закомітити план разом з відео).
 - **v3, ≥ 61 с** (TikTok Creator Rewards — лише > 1 хв): 120 BPM, offset 0.5. Вступ 2 такти, **6 кроків × 4 такти (8 с)**, фінал 4 такти:
   `STEP_BARS=4`, `B(i)=2+i*4`, `OUTRO=B(6)=26`, `DURATION=T(OUTRO+4)+1.8` ≈ 61.8 с. Плашка етапів — 5–7 пунктів.
 - Кожен крок (8 с): фраза A → `m1 = T(bar+1, 2)` → фраза B → `m2 = T(bar+3, 0)` → коротка порада/«лайфхак» (фраза C) на останньому такті.
@@ -61,12 +61,12 @@ node song.js && node engine/render.js video      # ~2 хв, у фоні
 node engine/render.js mux && node engine/render.js verify   # має бути ✓ in sync
 ```
 Якщо `verify` ✗ лише по звуку на маркері кроку — дивись, чи не дакається удар; якщо тільки голос → зсунь фразу.
-Субтитри: `python3 _робоча_кухня/scripts/make-srt.py _робоча_кухня/<slug> 3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/NN_<slug>.srt` (для YouTube Studio → Subtitles).
-Готовий mp4 → `1_ГОТОВІ_ВІДЕО/NN_<slug>.mp4` (корінь репо), додай рядок у таблицю «Готові відео» в README (відео + обкладинка + тексти), коміт, `git push` (remote origin уже налаштований).
+Субтитри: `python3 _робоча_кухня/scripts/make-srt.py _робоча_кухня/<slug> КАНАЛ_1_DAD_CAN_DO_IT/3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/NN_<slug>.srt` (для YouTube Studio → Subtitles).
+Готовий mp4 → `КАНАЛ_1_DAD_CAN_DO_IT/1_ГОТОВІ_ВІДЕО/NN_<slug>.mp4` додай рядок у таблицю «Готові відео» в `КАНАЛ_1_DAD_CAN_DO_IT/README.md` (відео + обкладинка + тексти), коміт, `git push` (remote origin уже налаштований).
 
 ## 5. Обкладинка (обов'язково для кожного відео)
 ```bash
-node _робоча_кухня/covers/make-cover.js --out 2_ОБКЛАДИНКИ/NN_<slug>.png --title1 "HOW  TO  TIE  A" --title2 "TIE" --rubric "Style" \
+node _робоча_кухня/covers/make-cover.js --out КАНАЛ_1_DAD_CAN_DO_IT/2_ОБКЛАДИНКИ/NN_<slug>.png --title1 "HOW  TO  TIE  A" --title2 "TIE" --rubric "Style" \
   --pill "in 6 steps" --video _робоча_кухня/<папка>/out/<папка>.mp4 --at <момент фінального результату, напр. останній крок + 1 с> \
   [--bg "<колір кроку>" --bg2 "<світліший>"]
 ```
@@ -75,8 +75,8 @@ node _робоча_кухня/covers/make-cover.js --out 2_ОБКЛАДИНКИ/
 - Колір фону — чергуй за рубрикою: Style #F07C4F, Home #9ED8B3, Kitchen #F7D64A, Fix it #F1D19A, Money #B8A6F2, Health #F4A7B9, Life #9CC9F0.
 - `--papa` — тільки коли користувачка скаже. Обкладинку надсилай разом із mp4.
 
-## 6. Тексти для публікації → `3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/NN_<slug>.md` (обов'язково)
-Зразок: `3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-tie-a-tie.md`. Усе англійською (заголовки розділів можна лишити).
+## 6. Тексти для публікації → `КАНАЛ_1_DAD_CAN_DO_IT/3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/NN_<slug>.md` (обов'язково)
+Зразок: `КАНАЛ_1_DAD_CAN_DO_IT/3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-tie-a-tie.md`. Усе англійською (заголовки розділів можна лишити).
 - **YouTube:** назва ≤ 100 символів (ключова фраза «How to …» на початку + вигода + емодзі + `#shorts`); опис — кроки списком з відео, рядок про канал
   («Dad Can Do It! — everything a dad would teach you, step by step. New videos every day 🧡»), 6–8 хештегів; теги через кому (10–12, пошукові фрази);
   рядки «Subtitles: upload <slug>.srt» і «Audience: No, it's not made for kids».

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Cover for YouTube Shorts / TikTok (1080×1920) in the series style.
-// node _робоча_кухня/covers/make-cover.js --out 2_ОБКЛАДИНКИ/<slug>.png --title1 "HOW TO TIE A" --title2 "TIE" --rubric "Style" --pill "in 5 steps"  [--brand "Dad Can Do It!"] [--sub "simple, step by step"] \
+// node _робоча_кухня/covers/make-cover.js --out КАНАЛ_1_DAD_CAN_DO_IT/2_ОБКЛАДИНКИ/<slug>.png --title1 "HOW TO TIE A" --title2 "TIE" --rubric "Style" --pill "in 5 steps"  [--brand "Dad Can Do It!"] [--sub "simple, step by step"] \
 //   [--video _робоча_кухня/<dir>/out/<dir>.mp4 --at 33.2]  (a frame of the finished result, the white card area is cropped automatically)
 //   [--still some.png] [--papa] [--bg "#F07C4F" --bg2 "#F5A06A"]
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
