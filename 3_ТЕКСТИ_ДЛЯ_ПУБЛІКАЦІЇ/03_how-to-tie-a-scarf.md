@@ -19,7 +19,7 @@ Dad Can Do It! — everything a dad would teach you, step by step. New videos ev
 **Tags** (comma-separated):
 how to tie a scarf, scarf, parisian knot, scarf knot, winter style, mens style, life skills, dad advice, how to, step by step, tutorial, dad can do it
 
-**Subtitles:** upload `how-to-tie-a-scarf.srt` (YouTube Studio → Subtitles → English → Upload file → With timing).
+**Subtitles:** upload `03_how-to-tie-a-scarf.srt` (YouTube Studio → Subtitles → English → Upload file → With timing).
 **Audience:** No, it's not made for kids.
 
 ## TikTok

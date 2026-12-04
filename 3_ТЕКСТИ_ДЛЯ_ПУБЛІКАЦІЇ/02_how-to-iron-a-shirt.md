@@ -20,7 +20,7 @@ Missed the tie? It's in the last video.
 **Tags** (comma-separated):
 how to iron a shirt, ironing, iron a shirt, no creases, shirt care, mens style, life skills, dad advice, how to, step by step, tutorial, dad can do it
 
-**Subtitles:** upload `how-to-iron-a-shirt.srt` (YouTube Studio → Subtitles → English → Upload file → With timing).
+**Subtitles:** upload `02_how-to-iron-a-shirt.srt` (YouTube Studio → Subtitles → English → Upload file → With timing).
 **Audience:** No, it's not made for kids.
 
 ## TikTok

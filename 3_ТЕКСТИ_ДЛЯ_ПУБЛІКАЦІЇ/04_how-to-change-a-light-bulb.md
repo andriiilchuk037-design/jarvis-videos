@@ -20,7 +20,7 @@ Dad Can Do It! — everything a dad would teach you, step by step. New videos ev
 **Tags** (comma-separated):
 how to change a light bulb, light bulb, change a bulb safely, home basics, diy, life skills, adulting, dad advice, how to, step by step, tutorial, dad can do it
 
-**Subtitles:** upload `how-to-change-a-light-bulb.srt` (YouTube Studio → Subtitles → English → Upload file → With timing).
+**Subtitles:** upload `04_how-to-change-a-light-bulb.srt` (YouTube Studio → Subtitles → English → Upload file → With timing).
 **Audience:** No, it's not made for kids.
 
 ## TikTok

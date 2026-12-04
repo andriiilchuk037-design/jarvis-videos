@@ -68,4 +68,4 @@ node engine/render.js video        # кадри -> out/video.mp4 (довго, у
 node engine/render.js mux          # -> out/<папка>.mp4
 node engine/render.js verify       # перевірка синхрону
 ```
-Готовий mp4 копіюй у `1_ГОТОВІ_ВІДЕО/` (у корені репозиторію).
+Готовий mp4 копіюй у `1_ГОТОВІ_ВІДЕО/NN_<slug>.mp4` (NN — номер у ПЛАН_ВІДЕО.md, двома цифрами; так само обкладинка і тексти).

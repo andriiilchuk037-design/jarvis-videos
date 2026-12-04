@@ -20,7 +20,7 @@ Dad Can Do It! — everything a dad would teach you, step by step. New videos ev
 **Tags** (comma-separated):
 how to sew on a button, sew a button, sewing basics, button, life skills, adulting, mens style, dad advice, how to, step by step, tutorial, dad can do it
 
-**Subtitles:** upload `how-to-sew-on-a-button.srt` (YouTube Studio → Subtitles → English → Upload file → With timing).
+**Subtitles:** upload `05_how-to-sew-on-a-button.srt` (YouTube Studio → Subtitles → English → Upload file → With timing).
 **Audience:** No, it's not made for kids.
 
 ## TikTok

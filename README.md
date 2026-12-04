@@ -13,16 +13,16 @@
 | ⚙️ _робоча_кухня/ | Технічна частина: код відео, анімації, звуку, обкладинок. Сюди заглядати не треба |
 
 Файли одного відео названі однаково в усіх папках, наприклад `how-to-tie-a-tie`:
-`1_ГОТОВІ_ВІДЕО/how-to-tie-a-tie.mp4` + `2_ОБКЛАДИНКИ/how-to-tie-a-tie.png` + `3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-tie-a-tie.md` (+ `.srt`).
+`1_ГОТОВІ_ВІДЕО/01_how-to-tie-a-tie.mp4` + `2_ОБКЛАДИНКИ/01_how-to-tie-a-tie.png` + `3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/01_how-to-tie-a-tie.md` (+ `.srt`).
 
 ## Готові відео
 | # | Відео | Обкладинка | Тексти |
 |---|---|---|---|
-| 1 | [How to Tie a Tie](1_ГОТОВІ_ВІДЕО/how-to-tie-a-tie.mp4) | [png](2_ОБКЛАДИНКИ/how-to-tie-a-tie.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-tie-a-tie.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-tie-a-tie.srt) |
-| 2 | [How to Iron a Shirt](1_ГОТОВІ_ВІДЕО/how-to-iron-a-shirt.mp4) | [png](2_ОБКЛАДИНКИ/how-to-iron-a-shirt.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-iron-a-shirt.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-iron-a-shirt.srt) |
-| 3 | [How to Tie a Scarf](1_ГОТОВІ_ВІДЕО/how-to-tie-a-scarf.mp4) | [png](2_ОБКЛАДИНКИ/how-to-tie-a-scarf.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-tie-a-scarf.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-tie-a-scarf.srt) |
-| 4 | [How to Change a Light Bulb Safely](1_ГОТОВІ_ВІДЕО/how-to-change-a-light-bulb.mp4) | [png](2_ОБКЛАДИНКИ/how-to-change-a-light-bulb.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-change-a-light-bulb.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-change-a-light-bulb.srt) |
-| 5 | [How to Sew On a Button](1_ГОТОВІ_ВІДЕО/how-to-sew-on-a-button.mp4) | [png](2_ОБКЛАДИНКИ/how-to-sew-on-a-button.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-sew-on-a-button.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/how-to-sew-on-a-button.srt) |
+| 1 | [How to Tie a Tie](1_ГОТОВІ_ВІДЕО/01_how-to-tie-a-tie.mp4) | [png](2_ОБКЛАДИНКИ/01_how-to-tie-a-tie.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/01_how-to-tie-a-tie.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/01_how-to-tie-a-tie.srt) |
+| 2 | [How to Iron a Shirt](1_ГОТОВІ_ВІДЕО/02_how-to-iron-a-shirt.mp4) | [png](2_ОБКЛАДИНКИ/02_how-to-iron-a-shirt.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/02_how-to-iron-a-shirt.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/02_how-to-iron-a-shirt.srt) |
+| 3 | [How to Tie a Scarf](1_ГОТОВІ_ВІДЕО/03_how-to-tie-a-scarf.mp4) | [png](2_ОБКЛАДИНКИ/03_how-to-tie-a-scarf.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/03_how-to-tie-a-scarf.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/03_how-to-tie-a-scarf.srt) |
+| 4 | [How to Change a Light Bulb Safely](1_ГОТОВІ_ВІДЕО/04_how-to-change-a-light-bulb.mp4) | [png](2_ОБКЛАДИНКИ/04_how-to-change-a-light-bulb.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/04_how-to-change-a-light-bulb.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/04_how-to-change-a-light-bulb.srt) |
+| 5 | [How to Sew On a Button](1_ГОТОВІ_ВІДЕО/05_how-to-sew-on-a-button.mp4) | [png](2_ОБКЛАДИНКИ/05_how-to-sew-on-a-button.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/05_how-to-sew-on-a-button.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/05_how-to-sew-on-a-button.srt) |
 
 Як зібрати відео (для Claude): див. [CLAUDE.md](CLAUDE.md). Шрифт Rubik (OFL).
 

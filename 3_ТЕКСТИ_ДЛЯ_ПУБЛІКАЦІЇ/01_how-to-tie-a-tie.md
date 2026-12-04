@@ -20,7 +20,7 @@ Subscribe — next up: how to iron a shirt.
 **Tags** (comma-separated):
 how to tie a tie, tie a tie, tie knot, easy tie knot, four in hand knot, mens style, life skills, dad advice, how to, step by step, tutorial, dad can do it
 
-**Subtitles:** upload `how-to-tie-a-tie.srt` (YouTube Studio → Subtitles → English → Upload file → With timing).
+**Subtitles:** upload `01_how-to-tie-a-tie.srt` (YouTube Studio → Subtitles → English → Upload file → With timing).
 **Audience:** No, it's not made for kids.
 
 ## TikTok
