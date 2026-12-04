@@ -122,7 +122,7 @@
   ].map((l) => ({ ...l, who: 'claude' }));
 
   const markers = {
-    title: { t: ev.titleWords[0], sync: 'av' },
+    title: { t: ev.titleWords[2], sync: 'v' },
     step1: { t: st[0].t, sync: 'av' },
     step2: { t: st[1].t, sync: 'av' },
     step3: { t: st[2].t, sync: 'av' },

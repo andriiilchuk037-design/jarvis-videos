@@ -120,7 +120,7 @@
   ].map((l) => ({ ...l, who: 'claude' }));
 
   const markers = {
-    title: { t: ev.titleWords[0], sync: 'av' },
+    title: { t: ev.titleWords[2], sync: 'v' },
     outro: { t: S.outro[0], sync: 'av' },
     subscribe: { t: ev.subscribe, sync: 'av' },
     snip: st[0].m1, place: st[1].m2, pick: st[2].m1, sew: st[3].m2, stem: st[4].m2, done: ev.done,
