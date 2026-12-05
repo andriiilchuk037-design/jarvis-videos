@@ -38,6 +38,10 @@ mkdir <slug> && (cd how-to-sew-on-a-button && tar cf - --exclude=out .) | (cd <s
 - Спершу заміряй довжини фраз:
   (Piper-англійська модель не завантажена — міряй одразу через ElevenLabs: `node song.js`, дивись out/voice.json.)
   Фраза ≤ ~3 с на третину кроку (ElevenLabs Charlie говорить повільніше за Piper — міряй реальну озвучку в out/voice.json). Після `node song.js` перевір `out/voice.json` (t/end кожної фрази) — без накладань.
+- **Автоматично (замість ручного підбору):** у `vo` пиши фрази A/B як `st[i].m1 - 2.0` / `st[i].m2 - 2.0`, фразу C як `st[i].m2 + 0.2`, потім
+  `node song.js && python3 ../scripts/vo-retime.py . && node song.js && python3 ../scripts/vo-retime.py . --check` → має бути «✓ озвучка чиста».
+  Скрипт ставить кінець фрази рівно на приземлення руху і ловить накладання та фрази поверх «штампу» наступного кроку.
+  Фраза C (порада) — **≤ 1.5 с** (≈ 4–5 слів, без «?» посередині — ElevenLabs робить після нього паузу). Фінальна «Done!»-фраза — з `T(OUTRO) + 0.45`.
 
 ## 2. Звук → `song.js` (копія з попередньої серії)
 - `bin/piper` в PATH; `PIPER_MODEL=elevenlabs:IKne3meq5aSn9XLyUdCD` → голос Charlie через `bin/eleven`, `MIX.duck(..., depth 0.62)`.
@@ -60,7 +64,8 @@ node engine/render.js stills 9.5 12 ...          # крупно ключові �
 node song.js && node engine/render.js video      # ~2 хв, у фоні
 node engine/render.js mux && node engine/render.js verify   # має бути ✓ in sync
 ```
-Якщо `verify` ✗ лише по звуку на маркері кроку — дивись, чи не дакається удар; якщо тільки голос → зсунь фразу.
+Якщо `verify` ✗ лише по звуку на маркері кроку — дивись, чи не дакається удар; якщо там звучить голос (шиплячі «s/ch» дають фальшивий онсет, напр. −62 мс) → скороти фразу, що налазить на штамп (`vo-retime.py --check` покаже яку).
+Маскот рухає ротом за `out/voice.json` → після зміни озвучки **перерендерюй відео**, не тільки mux.
 Субтитри: `python3 _робоча_кухня/scripts/make-srt.py _робоча_кухня/<slug> КАНАЛ_1_DAD_CAN_DO_IT/3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/NN_<slug>.srt` (для YouTube Studio → Subtitles).
 Готовий mp4 → `КАНАЛ_1_DAD_CAN_DO_IT/1_ГОТОВІ_ВІДЕО/NN_<slug>.mp4` додай рядок у таблицю «Готові відео» в `КАНАЛ_1_DAD_CAN_DO_IT/README.md` (відео + обкладинка + тексти), коміт, `git push` (remote origin уже налаштований).
 

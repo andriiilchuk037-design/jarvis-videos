@@ -54,3 +54,6 @@ node engine/render.js video && node engine/render.js mux && node engine/render.j
 - `3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/NN_<slug>.srt`: `python3 _робоча_кухня/scripts/make-srt.py _робоча_кухня/<slug> КАНАЛ_2_WHY_IT_WORKS/3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/NN_<slug>.srt`
 - ПЛАН_ВІДЕО.md: ✅ + шлях; рядок у таблицю «Готові відео» в `КАНАЛ_2_WHY_IT_WORKS/README.md`.
 - Коміт (з атрибуцією сесії) і `git -c push.negotiate=true push -q origin main`.
+
+## Озвучка — автоматична підгонка
+`node song.js && python3 ../scripts/vo-retime.py . && node song.js && python3 ../scripts/vo-retime.py . --check` → «✓ озвучка чиста» (кінець фраз A/B на приземленні руху, без накладань і без фраз поверх штампу кроку). Фраза C ≤ 1.5 с.
