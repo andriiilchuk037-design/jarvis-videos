@@ -17,3 +17,4 @@
 |---|---|---|---|
 | 1 | [Why Doesn't a 400-Ton Plane Fall?](1_ГОТОВІ_ВІДЕО/01_why-planes-stay-in-the-air.mp4) | [png](2_ОБКЛАДИНКИ/01_why-planes-stay-in-the-air.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/01_why-planes-stay-in-the-air.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/01_why-planes-stay-in-the-air.srt) |
 | 2 | [You Spend 1/3 of Your Life Asleep. Why?](1_ГОТОВІ_ВІДЕО/02_why-we-need-sleep.mp4) | [png](2_ОБКЛАДИНКИ/02_why-we-need-sleep.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/02_why-we-need-sleep.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/02_why-we-need-sleep.srt) |
+| 3 | [Fall Leaves Don't Turn Yellow. They Already Were](1_ГОТОВІ_ВІДЕО/03_why-leaves-change-color.mp4) | [png](2_ОБКЛАДИНКИ/03_why-leaves-change-color.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/03_why-leaves-change-color.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/03_why-leaves-change-color.srt) |
