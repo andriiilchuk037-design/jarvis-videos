@@ -24,5 +24,6 @@
 | 4 | [How to Change a Light Bulb Safely](1_ГОТОВІ_ВІДЕО/04_how-to-change-a-light-bulb.mp4) | [png](2_ОБКЛАДИНКИ/04_how-to-change-a-light-bulb.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/04_how-to-change-a-light-bulb.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/04_how-to-change-a-light-bulb.srt) |
 | 5 | [How to Sew On a Button](1_ГОТОВІ_ВІДЕО/05_how-to-sew-on-a-button.mp4) | [png](2_ОБКЛАДИНКИ/05_how-to-sew-on-a-button.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/05_how-to-sew-on-a-button.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/05_how-to-sew-on-a-button.srt) |
 | 6 | [How to Fry the Perfect Egg](1_ГОТОВІ_ВІДЕО/06_how-to-fry-the-perfect-egg.mp4) | [png](2_ОБКЛАДИНКИ/06_how-to-fry-the-perfect-egg.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/06_how-to-fry-the-perfect-egg.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/06_how-to-fry-the-perfect-egg.srt) |
+| 7 | [How to Hang a Shelf Level](1_ГОТОВІ_ВІДЕО/07_how-to-hang-a-shelf-level.mp4) | [png](2_ОБКЛАДИНКИ/07_how-to-hang-a-shelf-level.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/07_how-to-hang-a-shelf-level.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/07_how-to-hang-a-shelf-level.srt) |
 
 Як зібрати відео (для Claude): див. [CLAUDE.md](../CLAUDE.md). Шрифт Rubik (OFL).
