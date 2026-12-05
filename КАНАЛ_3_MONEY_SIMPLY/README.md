@@ -17,3 +17,4 @@
 |---|---|---|---|
 | 1 | [A Penny vs $1,000,000](1_ГОТОВІ_ВІДЕО/01_penny-vs-a-million.mp4) | [png](2_ОБКЛАДИНКИ/01_penny-vs-a-million.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/01_penny-vs-a-million.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/01_penny-vs-a-million.srt) |
 | L2 | [How Much Is a Billion Dollars, Really? (довге, 8:12)](1_ГОТОВІ_ВІДЕО/L2_how-much-is-a-billion.mp4) | [png](2_ОБКЛАДИНКИ/L2_how-much-is-a-billion.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/L2_how-much-is-a-billion.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/L2_how-much-is-a-billion.srt) |
+| L2-тизер | [A Billion Dollars Stacked Up Reaches SPACE (Short 49 с, нарізка з L2)](1_ГОТОВІ_ВІДЕО/L2-teaser_how-tall-is-a-billion.mp4) | [png](2_ОБКЛАДИНКИ/L2-teaser_how-tall-is-a-billion.png) | [md](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/L2-teaser_how-tall-is-a-billion.md) · [srt](3_ТЕКСТИ_ДЛЯ_ПУБЛІКАЦІЇ/L2-teaser_how-tall-is-a-billion.srt) |

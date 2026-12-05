@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>overlay</title>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// Draws one 1080×1920 layer for the 9:16 teaser: mode=bg (paper + headline + "full video" pill),
+// mode=cap (one caption, transparent), mode=end (end card over the video area, transparent).
+window.draw = async (mode, text, opt = {}) => {
+  for (const w of ['800', '900']) { const f = new FontFace('Rubik', `url(../fonts/rubik-latin-${w}-normal.woff2)`, { weight: w }); document.fonts.add(f); await f.load(); }
+  const c = document.getElementById('c'), x = c.getContext('2d');
+  x.clearRect(0, 0, 1080, 1920);
+  const CREAM = '#F5EFE2', INK = '#17171C', GREEN = '#19B86A', GOLD = '#FFC23D', RED = '#FF5A4E', WHITE = '#fff';
+  const rr = (X, Y, w, h, r, fill, stroke, lw = 5) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw; x.stroke(); } };
+  const sticker = (X, Y, w, h, r, fill, sh = 8, lw = 5) => { rr(X + sh, Y + sh, w, h, r, INK); rr(X, Y, w, h, r, fill, INK, lw); };
+  const T = (s, X, Y, size, color = INK, align = 'center', weight = 900) => { x.font = `${weight} ${size}px Rubik`; x.textAlign = align; x.fillStyle = color; x.fillText(s, X, Y); };
+  const V = opt.video || { y: 600, h: 608 };
+  if (mode === 'bg') {
+    x.fillStyle = CREAM; x.fillRect(0, 0, 1080, 1920);
+    let g = x.createRadialGradient(900, 300, 0, 900, 300, 700); g.addColorStop(0, 'rgba(127,224,174,0.45)'); g.addColorStop(1, 'rgba(245,239,226,0)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+    g = x.createRadialGradient(150, 1600, 0, 150, 1600, 600); g.addColorStop(0, 'rgba(255,194,61,0.35)'); g.addColorStop(1, 'rgba(245,239,226,0)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+    x.fillStyle = 'rgba(23,23,28,0.08)'; for (let yy = 12; yy < 1920; yy += 36) for (let xx = 12; xx < 1080; xx += 36) { x.beginPath(); x.arc(xx, yy, 2, 0, 7); x.fill(); }
+    // headline
+    T('How tall is', 540, 330, 92);
+    x.save(); x.translate(540, 450); x.rotate(-0.03); sticker(-330, -78, 660, 140, 26, GREEN, 10, 6); T('$1 BILLION?', 0, 36, 104, WHITE); x.restore();
+    // video frame shadow + border
+    rr(10, V.y + 10, 1080, V.h, 0, INK);
+    // "full video" pill at the bottom of the safe area
+    sticker(170, 1408, 740, 92, 46, GOLD, 7, 5);
+    T('▶  Full 8-min video on the channel', 540, 1468, 40, INK, 'center', 800);
+  } else if (mode === 'cap') {
+    // wrap to ≤ 2 lines, ~26 chars each
+    const words = text.split(' '), lines = ['']; for (const w of words) { const L = lines[lines.length - 1]; if ((L + ' ' + w).trim().length > 24 && L) lines.push(w); else lines[lines.length - 1] = (L + ' ' + w).trim(); }
+    const size = 56, y0 = V.y + V.h + 82;
+    x.font = `900 ${size}px Rubik`; x.textAlign = 'center'; x.lineJoin = 'round';
+    lines.forEach((L, i) => { const y = y0 + i * (size + 8); x.strokeStyle = CREAM; x.lineWidth = 14; x.strokeText(L, 540, y); x.fillStyle = INK; x.fillText(L, 540, y); });
+  } else if (mode === 'end') {
+    x.fillStyle = 'rgba(245,239,226,0.94)'; x.fillRect(0, V.y, 1080, V.h);
+    T('Million vs billion?', 540, V.y + 150, 64);
+    T('Earning it? Spending it?', 540, V.y + 230, 50, '#555', 'center', 800);
+    x.save(); x.translate(540, V.y + 370); x.rotate(-0.025); sticker(-420, -70, 840, 130, 26, RED, 10, 6); T('FULL VIDEO ON MY CHANNEL', 0, 22, 54, WHITE); x.restore();
+    T('Tap the video link below  ↓', 540, V.y + 530, 44, INK, 'center', 800);
+  }
+  return true;
+};
+window.READY = true;
+</script></body></html>
