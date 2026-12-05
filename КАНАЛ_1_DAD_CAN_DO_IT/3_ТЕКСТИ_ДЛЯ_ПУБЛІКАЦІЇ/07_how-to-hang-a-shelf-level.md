@@ -7,7 +7,7 @@ How to Hang a Shelf Perfectly Level in 6 Steps 📏 #shorts
 **Description:**
 No crooked shelves, no shelf falling off the wall. Here's how:
 1) Find a stud: slide a stud finder across the wall, and when it beeps, mark it in pencil. Studs are usually 16 in / 40 cm apart
-2) Mark the height: measure up from the floor (not the ceiling) and make a small mark
+2) Mark the height: always measure up from the floor (not the ceiling) and make a small mark
 3) Draw it level: put a level on your mark, center the bubble and draw a line
 4) Pilot holes: first check for wires and pipes, then drill small pilot holes on the line. No stud? Use wall anchors rated for the weight
 5) Brackets on: screw the first bracket into the stud, then the second one, and check it's level

@@ -102,7 +102,7 @@
     { at: st[0].m2 + 0.35, text: "Studs are usually sixteen inches apart." },
     { at: st[1].m1 - 1.15, text: "Pick your height and measure up." },
     { at: st[1].m2 - 1.27, text: "Make a small pencil mark." },
-    { at: st[1].m2 + 0.35, text: "Measure from the floor, not the ceiling." },
+    { at: st[1].m2 + 0.35, text: "Always measure from the floor." },
     { at: st[2].m1 - 1.06, text: "Put a level on your mark." },
     { at: st[2].m2 - 1.58, text: "Center the bubble and draw a line." },
     { at: st[2].m2 + 0.35, text: "A crooked shelf starts right here." },
