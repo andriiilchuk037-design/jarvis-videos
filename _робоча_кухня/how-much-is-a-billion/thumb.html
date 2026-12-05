@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>thumb</title>
+<style>html,body{margin:0;background:#111}canvas{display:block}</style></head>
+<body><canvas id="c" width="1280" height="720"></canvas>
+<script>
+(async () => {
+  for (const w of ['800', '900']) { const f = new FontFace('Rubik', `url(fonts/rubik-latin-${w}-normal.woff2)`, { weight: w }); document.fonts.add(f); await f.load(); }
+  const c = document.getElementById('c'), x = c.getContext('2d');
+  const CREAM = '#F5EFE2', INK = '#17171C', GREEN = '#19B86A', GREEN_D = '#0E8A4E', GREEN_L = '#7FE0AE', GOLD = '#FFC23D', GOLD_D = '#E3961B', RED = '#FF5A4E', WHITE = '#fff';
+  const rr = (X, Y, w, h, r, fill, stroke, lw = 5) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw; x.stroke(); } };
+  const sticker = (X, Y, w, h, r, fill, sh = 8, lw = 5) => { rr(X + sh, Y + sh, w, h, r, INK); rr(X, Y, w, h, r, fill, INK, lw); };
+  const T = (s, X, Y, size, color = INK, align = 'center', weight = 900) => { x.font = `${weight} ${size}px Rubik`; x.textAlign = align; x.fillStyle = color; x.fillText(s, X, Y); };
+  // paper
+  x.fillStyle = CREAM; x.fillRect(0, 0, 1280, 720);
+  let g = x.createRadialGradient(1050, 200, 0, 1050, 200, 600); g.addColorStop(0, 'rgba(127,224,174,0.55)'); g.addColorStop(1, 'rgba(245,239,226,0)'); x.fillStyle = g; x.fillRect(0, 0, 1280, 720);
+  x.fillStyle = 'rgba(23,23,28,0.08)'; for (let yy = 10; yy < 720; yy += 34) for (let xx = 10; xx < 1280; xx += 34) { x.beginPath(); x.arc(xx, yy, 2, 0, 7); x.fill(); }
+  // ground
+  x.fillStyle = '#E6DCC6'; x.fillRect(0, 640, 1280, 80); x.strokeStyle = INK; x.lineWidth = 5; x.beginPath(); x.moveTo(0, 640); x.lineTo(1280, 640); x.stroke();
+  // the tiny million stack + a person
+  const bill = (X, Y, w, h, light) => { x.fillStyle = light ? '#CFE8C8' : GREEN; x.fillRect(X, Y, w, h); };
+  x.fillStyle = INK; x.fillRect(612, 606, 30, 40); bill(606, 600, 30, 40); x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(606, 600, 30, 40);
+  // person
+  x.fillStyle = '#2B2B33'; x.beginPath(); x.arc(680, 572, 10, 0, 7); x.fill(); x.fillRect(669, 584, 22, 34); x.fillRect(670, 616, 8, 24); x.fillRect(682, 616, 8, 24);
+  // the giant billion stack going off the top
+  x.fillStyle = INK; x.fillRect(902, 0, 150, 640); x.fillStyle = GREEN; x.fillRect(890, 0, 150, 640);
+  x.strokeStyle = 'rgba(23,23,28,0.25)'; x.lineWidth = 2; for (let yy = 630; yy > 0; yy -= 14) { x.beginPath(); x.moveTo(890, yy); x.lineTo(1040, yy); x.stroke(); }
+  x.strokeStyle = INK; x.lineWidth = 6; x.beginPath(); x.moveTo(890, 640); x.lineTo(890, 0); x.moveTo(1040, 0); x.lineTo(1040, 640); x.stroke();
+  // skyscraper silhouette, smaller than the stack
+  x.fillStyle = INK; const bx = 1170, gy = 640, h = 470, w = 70;
+  for (const [k, a, b] of [[1.2, 0, .12], [1, .12, .3], [.78, .3, .5], [.56, .5, .68], [.36, .68, .82], [.2, .82, .9]]) x.fillRect(bx - w * k / 2, gy - h * b, w * k, h * (b - a) + 1);
+  x.fillRect(bx - 3, gy - h, 6, h * 0.12);
+  // labels
+  sticker(560, 470, 150, 54, 27, GOLD, 5, 4); T('$1M', 635, 509, 34);
+  x.save(); x.translate(965, 300); x.rotate(-Math.PI / 2); T('$1,000,000,000', 0, 22, 62, WHITE); x.restore();
+  // headline
+  x.save(); x.translate(40, 0);
+  T('A BILLION', 20, 150, 128, INK, 'left'); T('IS NOT', 20, 270, 128, INK, 'left');
+  x.rotate(-0.04); sticker(10, 300, 470, 128, 24, RED, 10, 6); T('CLOSE.', 40, 400, 112, WHITE, 'left');
+  x.restore();
+  // Penny, shocked
+  const P = (X, Y, r) => {
+    x.fillStyle = INK; x.beginPath(); x.arc(X + 6, Y + 8, r, 0, 7); x.fill(); x.fillStyle = GOLD_D; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill(); x.fillStyle = GOLD; x.beginPath(); x.arc(X, Y, r * .84, 0, 7); x.fill();
+    x.strokeStyle = INK; x.lineWidth = 5; x.beginPath(); x.arc(X, Y, r, 0, 7); x.stroke();
+    x.fillStyle = INK; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(X + s * r * .3, Y - r * .14, r * .1, r * .17, 0, 0, 7); x.fill(); }
+    x.fillStyle = WHITE; for (const s of [-1, 1]) { x.beginPath(); x.arc(X + s * r * .3 + 3, Y - r * .2, 3.5, 0, 7); x.fill(); }
+    x.fillStyle = INK; x.beginPath(); x.ellipse(X, Y + r * .32, r * .15, r * .2, 0, 0, 7); x.fill();
+    x.fillStyle = 'rgba(255,90,78,0.35)'; for (const s of [-1, 1]) { x.beginPath(); x.ellipse(X + s * r * .52, Y + r * .1, r * .13, r * .07, 0, 0, 7); x.fill(); }
+  };
+  P(470, 560, 72);
+  // arrow from Penny to the stack
+  x.strokeStyle = INK; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(560, 420); x.quadraticCurveTo(720, 330, 860, 360); x.stroke();
+  x.fillStyle = INK; x.beginPath(); x.moveTo(876, 362); x.lineTo(850, 342); x.lineTo(848, 378); x.closePath(); x.fill();
+  window.DONE = true;
+})();
+</script></body></html>
