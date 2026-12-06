@@ -161,3 +161,19 @@ Comment A or B.
 41
 00:01:25,320 --> 00:01:27,970
 The top comment decides episode two.
+
+42
+00:01:28,750 --> 00:01:30,200
+Oh, and one more thing.
+
+43
+00:01:30,200 --> 00:01:32,520
+This morning, a letter came to Rustwater.
+
+44
+00:01:32,640 --> 00:01:34,360
+"I lived in house number seven.
+
+45
+00:01:34,360 --> 00:01:35,570
+I'm coming home."
