@@ -501,13 +501,11 @@
     sky(ctx, t, 0.42); mesas(ctx, 0); ground(ctx, 0);
     ctx.fillStyle = 'rgba(42,27,46,0.3)'; ctx.fillRect(0, GY, W, H - GY);
     house(ctx, 70, GY, 150, 125, 1); tower(ctx, 880, GY + 6, 0.8, 'RW'); house(ctx, 650, GY, 130, 110, 3);
-    // house #7 — the window lights up when the letter is read
+    // house #7 — no power in town yet, so no lights: just a marker over the house (her window lights up in E03)
     const lit = fadeIn(t, L[2] + 1.6, 0.5);
-    if (lit > 0) { const g = ctx.createRadialGradient(400, GY - 110, 20, 400, GY - 110, 300); g.addColorStop(0, `rgba(255,214,120,${0.55 * lit})`); g.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = g; ctx.fillRect(100, GY - 420, 600, 420); }
     house(ctx, 290, GY, 220, 180, 0);
-    if (lit > 0) { ctx.fillStyle = `rgba(255,214,120,${lit})`; ctx.fillRect(290 + 220 * 0.14, GY - 180 * 0.72, 220 * 0.22, 180 * 0.24); }
+    if (lit > 0) { const by = GY - 330 + 8 * Math.sin((t - L[2]) * 5); ctx.save(); ctx.globalAlpha = lit; ctx.fillStyle = P.gold; ctx.strokeStyle = P.ink; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(400, by + 50); ctx.lineTo(375, by); ctx.lineTo(425, by); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
     rr(ctx, 290 + 220 * 0.42, GY - 180 * 0.52, 34, 34, 6, P.cream, P.ink, 3); text(ctx, '7', 290 + 220 * 0.42 + 17, GY - 180 * 0.52 + 28, { size: 26, color: P.ink, weight: 900 });
-    if (lit > 0.2) popChip(ctx, t, L[2] + 1.8, 'HOUSE #7', 400, GY - 260, P.gold, 34, P.ink, -0.04, Infinity, BF);
     // the envelope slides up and opens; the note rises out of it, then the envelope drops away
     if (t >= L[1]) {
       const up = ease.outBack(clamp((t - L[1]) / 0.55)), rise = ease.outCubic(clamp((t - L[2] + 0.2) / 0.6));
