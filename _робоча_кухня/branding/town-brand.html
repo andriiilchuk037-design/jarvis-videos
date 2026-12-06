@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>town brand</title>
+<style>html,body{margin:0;background:#222}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// «Zero to Town» brand: «Desert Postcard» — golden-hour desert, long shadows, flat shapes with paper grain,
+// counters as licence plates, a water tower as the logo. window.render('avatar'|'banner'|'plates')
+const P = {
+  sky0: '#FFD9A0', sky1: '#FF9B6A', sky2: '#E2607A', sky3: '#5B3F8C',
+  sun: '#FFF1C9', mesa: '#B4553F', mesaD: '#8E3F33', mesaF: '#D9785A',
+  sand: '#F0C88E', sandD: '#DDA56C', road: '#5A4250', ink: '#2A1B2E',
+  teal: '#169C97', tealD: '#0F726F', cream: '#FFF6E6', plateBlue: '#1E4FA8', plateRed: '#C8343B',
+  ruin: '#9C8F93', ruinD: '#7B6F74', win: '#FFD36B',
+  house: ['#F2E2C4', '#9FD3C7', '#F7B8A2', '#C9B6E4', '#FFE08A'], roof: ['#C2493D', '#3E6E8E', '#7A4A8C', '#2F7F5F', '#B45B2A'],
+};
+async function fonts() {
+  const add = async (fam, url, w = 'normal') => { const f = new FontFace(fam, `url(${url})`, { weight: w }); document.fonts.add(f); await f.load(); };
+  await add('Bungee', '../how-much-is-a-billion/engine/fonts/Bungee-Regular.ttf');
+  await add('Rubik', '../how-much-is-a-billion/fonts/rubik-latin-800-normal.woff2', '800');
+  await add('Rubik', '../how-much-is-a-billion/fonts/rubik-latin-900-normal.woff2', '900');
+}
+let x;
+const rr = (X, Y, w, h, r, fill, stroke, lw = 4) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw; x.stroke(); } };
+const poly = (pts, fill) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = fill; x.fill(); };
+const T = (s, X, Y, size, color, fam = 'Bungee', align = 'center', weight = 'normal') => { x.font = `${weight} ${size}px ${fam}`; x.textAlign = align; x.fillStyle = color; x.fillText(s, X, Y); };
+function sky(W, H, horizon) {
+  const g = x.createLinearGradient(0, 0, 0, horizon); g.addColorStop(0, P.sky3); g.addColorStop(0.45, P.sky2); g.addColorStop(0.78, P.sky1); g.addColorStop(1, P.sky0);
+  x.fillStyle = g; x.fillRect(0, 0, W, horizon + 2);
+}
+function sun(X, Y, r) {
+  const g = x.createRadialGradient(X, Y, r * 0.6, X, Y, r * 2.6); g.addColorStop(0, 'rgba(255,241,201,0.55)'); g.addColorStop(1, 'rgba(255,241,201,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r * 2.6, 0, 7); x.fill();
+  x.fillStyle = P.sun; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill();
+  // retro sun stripes
+  x.fillStyle = P.sky1; for (let i = 0; i < 4; i++) { const yy = Y + r * (0.15 + i * 0.22), hh = r * (0.05 + i * 0.03); x.fillRect(X - r, yy, r * 2, hh); }
+}
+function mesa(X, base, w, h, c = P.mesa, cd = P.mesaD) {
+  poly([[X, base], [X + w * 0.12, base - h], [X + w * 0.88, base - h], [X + w, base]], c);
+  poly([[X + w * 0.6, base - h], [X + w * 0.88, base - h], [X + w, base], [X + w * 0.72, base]], cd);
+  x.fillStyle = 'rgba(0,0,0,0.08)'; for (let i = 1; i < 4; i++) x.fillRect(X + w * 0.1, base - h + h * i / 4, w * 0.8, 3);
+}
+function joshua(X, base, s) {
+  x.strokeStyle = P.ink; x.lineCap = 'round'; x.lineWidth = 9 * s;
+  x.beginPath(); x.moveTo(X, base); x.lineTo(X, base - 80 * s); x.lineTo(X - 30 * s, base - 120 * s); x.moveTo(X, base - 80 * s); x.lineTo(X + 28 * s, base - 130 * s); x.moveTo(X - 12 * s, base - 100 * s); x.lineTo(X - 8 * s, base - 140 * s); x.stroke();
+  x.fillStyle = P.ink; for (const [a, b] of [[-30, -120], [28, -130], [-8, -140]]) { x.beginPath(); x.ellipse(X + a * s, base + b * s - 8 * s, 13 * s, 17 * s, 0, 0, 7); x.fill(); }
+}
+function shadow(X, base, w, len) { poly([[X, base], [X + w, base], [X + w + len, base + len * 0.32], [X + len, base + len * 0.32]], 'rgba(90,40,70,0.22)'); }
+function house(X, base, w, h, i, ruined) {
+  shadow(X, base, w, h * 0.9);
+  const wall = ruined ? P.ruin : P.house[i % 5], roof = ruined ? P.ruinD : P.roof[i % 5];
+  x.fillStyle = wall; x.fillRect(X, base - h, w, h);
+  x.fillStyle = 'rgba(0,0,0,0.12)'; x.fillRect(X + w * 0.7, base - h, w * 0.3, h);
+  if (ruined) { poly([[X - 10, base - h], [X + w * 0.45, base - h - h * 0.5], [X + w * 0.55, base - h - h * 0.3], [X + w + 6, base - h + 8]], roof); x.fillStyle = P.sky1; x.fillRect(X + w * 0.5, base - h - h * 0.28, w * 0.18, h * 0.22); }
+  else poly([[X - 12, base - h], [X + w / 2, base - h - h * 0.55], [X + w + 12, base - h]], roof);
+  // windows + door
+  const wc = ruined ? '#5E5458' : P.win;
+  x.fillStyle = wc; x.fillRect(X + w * 0.14, base - h * 0.72, w * 0.22, h * 0.24); x.fillRect(X + w * 0.62, base - h * 0.72, w * 0.22, h * 0.24);
+  if (ruined) { x.strokeStyle = P.ruinD; x.lineWidth = 5; x.beginPath(); x.moveTo(X + w * 0.62, base - h * 0.72); x.lineTo(X + w * 0.84, base - h * 0.48); x.moveTo(X + w * 0.84, base - h * 0.72); x.lineTo(X + w * 0.62, base - h * 0.48); x.stroke(); }
+  else { x.fillStyle = 'rgba(255,211,107,0.25)'; x.beginPath(); x.arc(X + w * 0.25, base - h * 0.6, w * 0.3, 0, 7); x.fill(); }
+  x.fillStyle = ruined ? P.ruinD : P.ink; x.fillRect(X + w * 0.4, base - h * 0.4, w * 0.18, h * 0.4);
+}
+function tower(X, base, s, label) {
+  shadow(X - 70 * s, base, 140 * s, 260 * s);
+  x.strokeStyle = P.ink; x.lineWidth = 10 * s; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(X - 60 * s, base); x.lineTo(X - 42 * s, base - 200 * s); x.moveTo(X + 60 * s, base); x.lineTo(X + 42 * s, base - 200 * s);
+  x.moveTo(X - 55 * s, base - 50 * s); x.lineTo(X + 48 * s, base - 120 * s); x.moveTo(X + 55 * s, base - 50 * s); x.lineTo(X - 48 * s, base - 120 * s); x.stroke();
+  // tank
+  x.fillStyle = P.teal; rr(X - 95 * s, base - 330 * s, 190 * s, 140 * s, 18 * s, P.teal);
+  x.fillStyle = P.tealD; x.fillRect(X + 40 * s, base - 330 * s + 8 * s, 50 * s, 124 * s);
+  poly([[X - 110 * s, base - 325 * s], [X, base - 400 * s], [X + 110 * s, base - 325 * s]], P.ink);
+  x.fillStyle = P.cream; x.fillRect(X - 95 * s, base - 208 * s, 190 * s, 10 * s);
+  if (label) { x.font = `${label.size * s}px Bungee`; x.textAlign = 'center'; x.fillStyle = P.cream; x.fillText(label.text, X - 4 * s, base - 236 * s); }
+}
+function plate(X, Y, w, label, value, vColor) {
+  const h = w * 0.5;
+  rr(X + 6, Y + 8, w, h, 14, 'rgba(42,27,46,0.45)');
+  rr(X, Y, w, h, 14, P.cream, P.ink, 5);
+  rr(X + 10, Y + 10, w - 20, h - 20, 9, null, P.plateBlue, 3);
+  for (const [a, b] of [[24, 22], [w - 24, 22], [24, h - 22], [w - 24, h - 22]]) { x.fillStyle = '#b9ad9c'; x.beginPath(); x.arc(X + a, Y + b, 5, 0, 7); x.fill(); }
+  T(label, X + w / 2, Y + h * 0.3, h * 0.15, P.plateRed, 'Rubik', 'center', 900);
+  T(value, X + w / 2, Y + h * 0.78, h * 0.4, vColor || P.plateBlue);
+}
+function grain(W, H, a = 0.06) {
+  const n = Math.floor(W * H / 90); for (let i = 0; i < n; i++) { x.fillStyle = Math.random() < 0.5 ? `rgba(255,255,255,${a})` : `rgba(42,27,46,${a})`; x.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+}
+window.render = async (mode) => {
+  await fonts();
+  const c = document.getElementById('c'); x = c.getContext('2d');
+  if (mode === 'avatar') {
+    const W = 800, H = 800; c.width = W; c.height = H;
+    const hz = 560; sky(W, H, hz); sun(400, 470, 150);
+    mesa(-60, hz, 330, 120, P.mesaF, P.mesa); mesa(520, hz, 360, 150, P.mesaF, P.mesa);
+    x.fillStyle = P.sand; x.fillRect(0, hz, W, H - hz); x.fillStyle = P.sandD; x.fillRect(0, hz, W, 14);
+    tower(400, 700, 1.25, { text: '0→100', size: 46 });
+    grain(W, H, 0.05);
+  } else if (mode === 'banner') {
+    const W = 2560, H = 1440; c.width = W; c.height = H;
+    const hz = 930; sky(W, H, hz); sun(1280, 760, 230);
+    mesa(-100, hz, 620, 230, P.mesaF, P.mesa); mesa(420, hz, 420, 150, P.mesaF, P.mesa); mesa(1850, hz, 560, 260, P.mesaF, P.mesa); mesa(2250, hz, 500, 180, P.mesaF, P.mesa);
+    x.fillStyle = P.sand; x.fillRect(0, hz, W, H - hz); x.fillStyle = P.sandD; x.fillRect(0, hz, W, 16);
+    // road with dashes
+    poly([[0, 1180], [W, 1130], [W, 1220], [0, 1280]], P.road); x.fillStyle = P.win; for (let i = 0; i < 26; i++) { const X0 = i * 110; x.fillRect(X0, 1228 - X0 * 0.02, 60, 8); }
+    // left: ghost town (ruins) · right: the revived town
+    [[180, 120, 110], [330, 150, 125], [520, 110, 100]].forEach(([X, w, h], i) => house(X, 1050, w, h, i, true));
+    joshua(80, 1060, 1.1); joshua(720, 1040, 0.8);
+    [[2000, 140, 125, 0], [2170, 115, 100, 1], [2310, 150, 135, 2]].forEach(([X, w, h, i]) => house(X, 1050, w, h, i, false));
+    tower(1885, 1075, 0.85, { text: '100', size: 52 });
+    // safe area (1546×423 centred): title + plates
+    T('ZERO TO TOWN', 1283, 640, 150, 'rgba(42,27,46,0.55)'); T('ZERO TO TOWN', 1280, 632, 150, P.cream);
+    rr(1280 - 700, 672, 1400, 58, 29, 'rgba(42,27,46,0.72)'); T('A DEAD TOWN · $1,000,000 · 365 DAYS · YOU VOTE WHAT WE BUILD', 1280, 714, 38, P.cream, 'Rubik', 'center', 900);
+    const pw = 300; [['DAY', '1/365', P.plateRed], ['POP', '0/100', P.plateBlue], ['BUDGET', '$1M', P.tealD]].forEach(([l, v, col], i) => plate(1280 - pw * 1.5 - 30 + i * (pw + 30), 760, pw, l, v, col));
+    grain(W, H, 0.045);
+  } else if (mode === 'plates') {
+    const W = 1100, H = 260; c.width = W; c.height = H; x.fillStyle = P.sand; x.fillRect(0, 0, W, H);
+    [['DAY', '1/365', P.plateRed], ['POP', '0/100', P.plateBlue], ['BUDGET', '$1M', P.tealD]].forEach(([l, v, col], i) => plate(40 + i * 350, 40, 320, l, v, col));
+  }
+  return true;
+};
+window.READY = true;
+</script></body></html>
