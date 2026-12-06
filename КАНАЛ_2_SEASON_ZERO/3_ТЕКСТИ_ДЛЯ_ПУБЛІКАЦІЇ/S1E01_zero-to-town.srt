@@ -1,147 +1,163 @@
 1
-00:00:00,150 --> 00:00:01,840
-This town has fourteen houses.
+00:00:00,150 --> 00:00:01,940
+I just bought this entire town...
 
 2
-00:00:01,840 --> 00:00:04,320
-A water tower. And zero people.
+00:00:01,940 --> 00:00:03,230
+for one dollar.
 
 3
-00:00:04,340 --> 00:00:08,720
-I have one million dollars and three hundred sixty-five days to bring it back to life.
+00:00:03,250 --> 00:00:04,060
+Fourteen houses.
 
 4
-00:00:08,720 --> 00:00:11,320
-The goal? One hundred people living here.
+00:00:04,060 --> 00:00:06,420
+A water tower. And zero people.
 
 5
-00:00:11,390 --> 00:00:14,040
-And you decide how I spend every dollar.
+00:00:06,440 --> 00:00:11,000
+Now I have one million dollars and three hundred sixty-five days to bring it back to life.
 
 6
-00:00:14,750 --> 00:00:16,630
-Welcome to Rustwater, Nevada.
+00:00:11,000 --> 00:00:13,600
+The goal? One hundred people living here.
 
 7
-00:00:16,630 --> 00:00:19,090
-The last family left over twenty years ago.
+00:00:13,670 --> 00:00:15,050
+And here's the twist.
 
 8
-00:00:19,090 --> 00:00:21,300
-No water. No power. No internet.
+00:00:15,050 --> 00:00:17,470
+At the end of every episode, you vote.
 
 9
-00:00:21,370 --> 00:00:22,530
-And the worst part?
+00:00:17,470 --> 00:00:19,490
+And I do exactly what you say.
 
 10
-00:00:22,530 --> 00:00:23,990
-There's no way in.
+00:00:20,250 --> 00:00:22,130
+Welcome to Rustwater, Nevada.
 
 11
-00:00:24,750 --> 00:00:27,760
-Six miles of dirt road connect the town to the highway.
+00:00:22,130 --> 00:00:24,590
+The last family left over twenty years ago.
 
 12
-00:00:27,760 --> 00:00:30,530
-A flash flood ripped three miles of it apart.
+00:00:24,590 --> 00:00:26,800
+No water. No power. No internet.
 
 13
-00:00:30,530 --> 00:00:32,170
-No road means no trucks.
+00:00:26,870 --> 00:00:28,030
+And the worst part?
 
 14
-00:00:32,170 --> 00:00:33,730
-No trucks means no pipes,
+00:00:28,030 --> 00:00:29,490
+There's no way in.
 
 15
-00:00:33,730 --> 00:00:35,750
-no lumber... and no people.
+00:00:30,250 --> 00:00:33,260
+Six miles of dirt road connect the town to the highway.
 
 16
-00:00:36,250 --> 00:00:38,320
-So, day one. We fix the road.
+00:00:33,260 --> 00:00:36,030
+A flash flood ripped three miles of it apart.
 
 17
-00:00:38,320 --> 00:00:40,010
-Not asphalt. Gravel.
+00:00:36,030 --> 00:00:37,670
+No road means no trucks.
 
 18
-00:00:40,010 --> 00:00:44,590
-A gravel road costs about forty thousand to a hundred and twenty thousand dollars a mile.
+00:00:37,670 --> 00:00:39,230
+No trucks means no pipes,
 
 19
-00:00:44,590 --> 00:00:46,240
-A grader levels the ground.
+00:00:39,230 --> 00:00:41,250
+no lumber... and no people.
 
 20
-00:00:46,240 --> 00:00:47,490
-Trucks dump crushed rock,
+00:00:41,750 --> 00:00:43,820
+So, day one. We fix the road.
 
 21
-00:00:47,490 --> 00:00:49,340
-and a roller packs it hard.
+00:00:43,820 --> 00:00:45,510
+Not asphalt. Gravel.
 
 22
-00:00:49,360 --> 00:00:51,140
-And under the road, steel pipes,
+00:00:45,510 --> 00:00:50,090
+A gravel road costs about forty thousand to a hundred and twenty thousand dollars a mile.
 
 23
-00:00:51,140 --> 00:00:53,880
-so the next flood flows under it, not over it.
+00:00:50,090 --> 00:00:51,740
+A grader levels the ground.
 
 24
-00:00:54,050 --> 00:00:54,610
-Three miles,
+00:00:51,740 --> 00:00:52,990
+Trucks dump crushed rock,
 
 25
-00:00:54,610 --> 00:00:56,890
-at about forty-five thousand a mile.
+00:00:52,990 --> 00:00:54,840
+and a roller packs it hard.
 
 26
-00:00:56,910 --> 00:00:59,590
-That's one hundred thirty-five thousand dollars.
+00:00:54,860 --> 00:00:56,640
+And under the road, steel pipes,
 
 27
-00:01:00,250 --> 00:01:01,100
-Day twenty.
+00:00:56,640 --> 00:00:59,380
+so the next flood flows under it, not over it.
 
 28
-00:01:01,100 --> 00:01:03,570
-The first truck rolls into Rustwater.
+00:00:59,550 --> 00:01:00,110
+Three miles,
 
 29
-00:01:03,590 --> 00:01:06,360
-Eight hundred sixty-five thousand dollars left.
+00:01:00,110 --> 00:01:02,390
+at about forty-five thousand a mile.
 
 30
-00:01:06,430 --> 00:01:08,090
-People? Still zero.
+00:01:02,410 --> 00:01:05,090
+That's one hundred thirty-five thousand dollars.
 
 31
-00:01:08,090 --> 00:01:10,880
-Because nobody moves to a town with no water.
+00:01:05,750 --> 00:01:06,600
+Day twenty.
 
 32
-00:01:11,250 --> 00:01:12,810
-So, what's next?
+00:01:06,600 --> 00:01:09,070
+The first truck rolls into Rustwater.
 
 33
-00:01:12,810 --> 00:01:14,550
-A. Drill a well deep into the desert,
+00:01:09,090 --> 00:01:11,860
+Eight hundred sixty-five thousand dollars left.
 
 34
-00:01:14,550 --> 00:01:16,140
-and hope we hit water.
+00:01:11,930 --> 00:01:13,590
+People? Still zero.
 
 35
-00:01:16,160 --> 00:01:18,820
-Or B. Truck water in. Every single week.
+00:01:13,590 --> 00:01:16,380
+Because nobody moves to a town with no water.
 
 36
-00:01:18,820 --> 00:01:19,820
-Comment A or B.
+00:01:16,750 --> 00:01:18,310
+So, what's next?
 
 37
-00:01:19,820 --> 00:01:22,470
+00:01:18,310 --> 00:01:20,050
+A. Drill a well deep into the desert,
+
+38
+00:01:20,050 --> 00:01:21,640
+and hope we hit water.
+
+39
+00:01:21,660 --> 00:01:24,320
+Or B. Truck water in. Every single week.
+
+40
+00:01:24,320 --> 00:01:25,320
+Comment A or B.
+
+41
+00:01:25,320 --> 00:01:27,970
 The top comment decides episode two.
