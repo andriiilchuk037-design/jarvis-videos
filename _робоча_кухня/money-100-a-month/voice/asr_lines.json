@@ -1,0 +1,44 @@
+[
+ {
+  "id": "l1",
+  "text": "A hundred dollars a month. Seven percent a year. Forty years.",
+  "asr": "$100 a month, 7% a year, 40 years."
+ },
+ {
+  "id": "l2",
+  "text": "Each coin is a thousand dollars. Copper is what you put in. Gold is what it earns."
+ },
+ {
+  "id": "l3",
+  "text": "After ten years: seventeen thousand.",
+  "asr": "After 10 years, 17,000."
+ },
+ {
+  "id": "l4",
+  "text": "Twenty years: fifty-two thousand. Now the gold is bigger than the copper.",
+  "asr": "20 years, 52,000. Now the gold is bigger than the copper."
+ },
+ {
+  "id": "l5",
+  "text": "Thirty years: a hundred and twenty-two thousand.",
+  "asr": "30 years, 122,000."
+ },
+ {
+  "id": "l6",
+  "text": "Forty years..."
+ },
+ {
+  "id": "l7",
+  "text": "Two hundred and sixty-two thousand dollars.",
+  "asr": "$262,000."
+ },
+ {
+  "id": "l8",
+  "text": "You put in forty-eight thousand. Time added the rest.",
+  "asr": "You put in 48,000, time added the rest."
+ },
+ {
+  "id": "l9",
+  "text": "Start early."
+ }
+]

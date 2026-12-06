@@ -1,0 +1,24 @@
+$100 a Month — Money, Simply
+Third-party material in this film, with source and licence.
+
+Voice
+  Narration: ElevenLabs text-to-speech, premade voice "Chris" (eleven_multilingual_v2), generated on the channel owner's ElevenLabs account. Use is governed by the ElevenLabs terms of that account.
+
+Music samples (CC0)
+  VS Chamber Orchestra: Community Edition (Versilian Studios) — https://github.com/sgossner/VSCO-2-CE — CC0
+  Versilian Community Sample Library (Versilian Studios) — https://github.com/sgossner/VCSL — CC0
+  (marimba, glockenspiel, vibraphone, harp, horn, cellos, timpani, bass drum, gran cassa, tubular bells)
+  Synth pad, pulse bass and all coin sounds: synthesized in code for this film.
+
+Textures and lighting (CC0)
+  Walnut veneer textures and the "photo_studio_loft_hall" HDRI — Poly Haven (polyhaven.com) — CC0
+
+Fonts (SIL Open Font License 1.1), via Google Fonts
+  Inter — Rasmus Andersson
+  JetBrains Mono — JetBrains
+  Fraunces — Undercase Type
+
+Software
+  three.js (MIT), Chromium headless (BSD), FFmpeg (LGPL/GPL), faster-whisper (MIT, speech check only).
+
+Numbers: arithmetic from the stated assumption ($100/month, 7%/yr compounded monthly); see FACTS.md.
