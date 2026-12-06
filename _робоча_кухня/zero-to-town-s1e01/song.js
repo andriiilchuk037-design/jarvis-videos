@@ -50,7 +50,7 @@ clock.eachStep(0, Math.floor(END / BAR), 8, (t) => {
   if (t >= END) return;
   const c = sc.chordAt(t); if (!c) return;
   const step = Math.round(t / (BEAT / 2)) % 8;
-  const ch = bodyOf(t), calm = ch && ch.id === 'hook' && t < sc.byId.hook.L[3];
+  const ch = bodyOf(t), calm = ch && ch.id === 'hook' && t < sc.byId.hook.L[4];
   const ns = [c.notes[0], c.notes[1], c.notes[2], c.notes[1] + 12];
   const g = I.guitar(ns[step % 4], BEAT * 0.9, { bright: 0.4, seed: step + 3 });
   keys.addMono(g, t, 0.075, step % 2 ? 0.35 : -0.35); verb.addMono(g, t, 0.035);

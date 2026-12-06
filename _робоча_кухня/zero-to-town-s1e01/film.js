@@ -195,9 +195,9 @@
     rr(ctx, W / 2 - 230, 222, 460, 44, 22, 'rgba(42,27,46,0.72)');
     text(ctx, 'SEASON ZERO  ·  S1 EP 1', W / 2, 254, { size: 26, color: P.cream, weight: 900 });
     const w = 280, y = 284, xs = [60, 60 + w + 15, 60 + 2 * (w + 15)];
-    plate(ctx, xs[0], y, w, 'DAY', `${dayAt(t)}/365`, P.red, pulseAt(t, [L('hook', 1) + 2.4, L('fix', 0) + 0.3, L('result', 0) + 0.2]));
-    plate(ctx, xs[1], y, w, 'POP', `0/${ST.GOAL}`, P.blue, pulseAt(t, [L('hook', 0) + 2.6, L('hook', 2) + 0.6, L('result', 2) + 0.5]));
-    plate(ctx, xs[2], y, w, 'BUDGET', `$${fmt(budgetAt(t))}`, P.tealD, pulseAt(t, [L('hook', 1) + 0.9, ST.budgetDropT, ST.budgetDropT + 1.4, L('result', 1) + 0.3]));
+    plate(ctx, xs[0], y, w, 'DAY', `${dayAt(t)}/365`, P.red, pulseAt(t, [L('hook', 2) + 1.9, L('fix', 0) + 0.3, L('result', 0) + 0.2]));
+    plate(ctx, xs[1], y, w, 'POP', `0/${ST.GOAL}`, P.blue, pulseAt(t, [L('hook', 1) + 2.1, L('hook', 3) + 0.6, L('result', 2) + 0.5]));
+    plate(ctx, xs[2], y, w, 'BUDGET', `$${fmt(budgetAt(t))}`, P.tealD, pulseAt(t, [L('hook', 2) + 0.6, ST.budgetDropT, ST.budgetDropT + 1.4, L('result', 1) + 0.3]));
   }
 
   // ---------- captions: the spoken line, word by word; numbers as digits ----------
@@ -219,7 +219,7 @@
           while (j < ws.length && (isNumW(ws[j].w) || ((bare(ws[j].w) === 'a' || bare(ws[j].w) === 'and') && ws[j + 1] && isNumW(ws[j + 1].w)))) { run.push(ws[j].w); if (/[.,?!]$/.test(ws[j].w)) { j++; break; } j++; }
           const punct = (ws[j - 1].w.match(/[.,?!]+$/) || [''])[0];
           let str = fmt(numVal(run)), end = ws[j - 1].end;
-          if (ws[j] && bare(ws[j].w) === 'dollars') { str = '$' + str; end = ws[j].end; const p2 = (ws[j].w.match(/[.,?!]+$/) || [''])[0]; j++; out.push({ w: str + p2, t: ws[i].t, end, num: true }); }
+          if (ws[j] && /^dollars?$/.test(bare(ws[j].w))) { str = '$' + str; end = ws[j].end; const p2 = (ws[j].w.match(/[.,?!]+$/) || [''])[0]; j++; out.push({ w: str + p2, t: ws[i].t, end, num: true }); }
           else out.push({ w: str + punct, t: ws[i].t, end, num: true });
           i = j - 1; continue;
         }
@@ -267,21 +267,36 @@
     // tumbleweed rolls through
     const tx = lerp(-120, W + 120, clamp(t / 7)); tumble(ctx, tx, GY + 60, 38, t * 4); ctx.restore();
     sign(ctx, 250, GY + 300, 0.9);
-    // the town in numbers
-    popChip(ctx, t, L[0] + 0.95, '14 HOUSES', 300, 760, P.cream, 36, P.ink, -0.04, L[1]);
-    popChip(ctx, t, L[0] + 1.6, 'A WATER TOWER', 700, 640, P.cream, 36, P.ink, 0.04, L[1]);
-    stamp(ctx, t, L[0] + 2.6, '0 PEOPLE', W / 2, 900, P.red, 92, -0.08, 1 - clamp((t - L[1] + 0.1) / 0.3));
-    // the mission
-    if (t >= L[1]) {
-      const a = win(t, L[1], L[3] + 0.2);
+    // the deal: a whole town for $1
+    if (t < L[1] + 0.2) {
+      const a = 1 - clamp((t - L[1]) / 0.25);
       ctx.save(); ctx.globalAlpha = a;
-      bigSticker(ctx, t, L[1] + 0.9, '$1,000,000', W / 2, 720, P.tealD, 96);
-      bigSticker(ctx, t, L[1] + 2.4, '365 DAYS', W / 2, 870, P.red, 80, P.cream, 0.03);
-      if (t >= L[2]) bigSticker(ctx, t, L[2] + 0.6, 'GOAL: 100 PEOPLE', W / 2, 1020, P.blue, 64, P.cream, -0.02);
+      bigSticker(ctx, t, 0.0, 'I BOUGHT THIS TOWN', W / 2, 620, P.cream, 66, P.ink, 0.03);
+      bigSticker(ctx, t, L[0] + 1.85, 'FOR $1', W / 2, 800, P.gold, 170, P.ink, -0.05);
+      stamp(ctx, t, L[0] + 2.3, 'SOLD', W / 2 + 250, 930, P.red, 76, 0.16);
       ctx.restore();
     }
-    if (t < L[0] + 1.0) { const a = 1 - clamp((t - L[0] - 0.7) / 0.3); bigSticker(ctx, t, 0, 'ZERO TO TOWN', W / 2, 640, P.gold, 92, P.ink, -0.03, a); popChip(ctx, t, 0.1, 'EPISODE 1', W / 2, 760, P.cream, 34, P.ink, 0.02, L[0] + 0.7, BF); }
-    if (t >= L[3]) bigSticker(ctx, t, L[3] + 0.4, 'YOU DECIDE', W / 2, 820, P.gold, 120, P.ink, -0.05);
+    // the town in numbers
+    popChip(ctx, t, L[1] + 0.1, '14 HOUSES', 300, 760, P.cream, 36, P.ink, -0.04, L[2]);
+    popChip(ctx, t, L[1] + 1.0, 'A WATER TOWER', 700, 640, P.cream, 36, P.ink, 0.04, L[2]);
+    stamp(ctx, t, L[1] + 2.1, '0 PEOPLE', W / 2, 900, P.red, 92, -0.08, 1 - clamp((t - L[2] + 0.1) / 0.3));
+    // the mission
+    if (t >= L[2]) {
+      const a = win(t, L[2], L[4] + 0.2);
+      ctx.save(); ctx.globalAlpha = a;
+      bigSticker(ctx, t, L[2] + 0.6, '$1,000,000', W / 2, 720, P.tealD, 96);
+      bigSticker(ctx, t, L[2] + 1.9, '365 DAYS', W / 2, 870, P.red, 80, P.cream, 0.03);
+      if (t >= L[3]) bigSticker(ctx, t, L[3] + 0.6, 'GOAL: 100 PEOPLE', W / 2, 1020, P.blue, 64, P.cream, -0.02);
+      ctx.restore();
+    }
+    // the twist: you vote
+    if (t >= L[4]) {
+      bigSticker(ctx, t, L[4] + 0.3, 'YOU DECIDE', W / 2, 720, P.gold, 120, P.ink, -0.05);
+      if (t >= L[5]) {
+        popChip(ctx, t, L[5] + 2.2, 'VOTE  A  or  B', W / 2, 890, P.cream, 48, P.ink, 0.03, Infinity, BF);
+        popChip(ctx, t, L[5] + 2.9, 'EVERY EPISODE · IN THE COMMENTS', W / 2, 1000, P.tealD, 32, P.cream, -0.02);
+      }
+    }
   }
   function tour(ctx, t, c) {
     const L = c.L, k = clamp((t - c.t) / (c.next - c.t)), pan = lerp(0, 380, ease.inOutQuad(k));

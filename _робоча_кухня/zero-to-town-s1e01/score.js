@@ -24,10 +24,12 @@
   // ---------- the episode ----------
   const CHAPTERS = [
     { id: 'hook', lines: [
-      'This town has fourteen houses. A water tower. And zero people.',
-      'I have one million dollars and three hundred sixty-five days to bring it back to life.',
+      'I just bought this entire town... for one dollar.',
+      'Fourteen houses. A water tower. And zero people.',
+      'Now I have one million dollars and three hundred sixty-five days to bring it back to life.',
       'The goal? One hundred people living here.',
-      ['And you decide how I spend every dollar.', 0.15],
+      ["And here's the twist.", 0.15],
+      'At the end of every episode, you vote. And I do exactly what you say.',
     ] },
     { id: 'tour', lines: [
       'Welcome to Rustwater, Nevada.',
@@ -114,7 +116,7 @@
 
   // ---------- sound cues (the film pops a visual at the same moments) ----------
   const cues = [
-    { t: L('hook', 0) + 2.6, k: 'thud' }, { t: L('hook', 1) + 0.9, k: 'ding' }, { t: L('hook', 2) + 0.6, k: 'pop' }, { t: L('hook', 3) + 0.4, k: 'boom' },
+    { t: L('hook', 0) + 0.15, k: 'pop' }, { t: L('hook', 0) + 1.9, k: 'boom' }, { t: L('hook', 1) + 2.1, k: 'thud' }, { t: L('hook', 2) + 0.6, k: 'ding' }, { t: L('hook', 3) + 0.6, k: 'pop' }, { t: L('hook', 4) + 0.3, k: 'boom' }, { t: L('hook', 5) + 2.2, k: 'ding' },
     { t: L('tour', 1), k: 'pop' }, { t: L('tour', 2), k: 'thud' }, { t: L('tour', 2) + 0.7, k: 'thud' }, { t: L('tour', 2) + 1.4, k: 'thud' }, { t: L('tour', 4), k: 'buzz' },
     { t: L('road', 0) + 0.4, k: 'pop' }, { t: L('road', 1) + 0.3, k: 'boom' }, { t: L('road', 2), k: 'buzz' },
     { t: L('fix', 1), k: 'thud' }, { t: L('fix', 1) + 0.6, k: 'ding' }, { t: L('fix', 2) + 1.0, k: 'pop' }, { t: L('fix', 6), k: 'pop' }, { t: L('fix', 7) + 0.6, k: 'boom' },
