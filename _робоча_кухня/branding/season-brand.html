@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>season brand</title>
+<style>html,body{margin:0;background:#222}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script>
+// «Season Zero» channel brand (series 1 = Zero to Town): «Desert Postcard» — golden-hour desert, long shadows, flat shapes with paper grain,
+// counters as licence plates, a water tower as the logo. window.render('avatar'|'banner'|'plates')
+const P = {
+  sky0: '#FFD9A0', sky1: '#FF9B6A', sky2: '#E2607A', sky3: '#5B3F8C',
+  sun: '#FFF1C9', mesa: '#B4553F', mesaD: '#8E3F33', mesaF: '#D9785A',
+  sand: '#F0C88E', sandD: '#DDA56C', road: '#5A4250', ink: '#2A1B2E',
+  teal: '#169C97', tealD: '#0F726F', cream: '#FFF6E6', plateBlue: '#1E4FA8', plateRed: '#C8343B',
+  ruin: '#9C8F93', ruinD: '#7B6F74', win: '#FFD36B',
+  house: ['#F2E2C4', '#9FD3C7', '#F7B8A2', '#C9B6E4', '#FFE08A'], roof: ['#C2493D', '#3E6E8E', '#7A4A8C', '#2F7F5F', '#B45B2A'],
+};
+async function fonts() {
+  const add = async (fam, url, w = 'normal') => { const f = new FontFace(fam, `url(${url})`, { weight: w }); document.fonts.add(f); await f.load(); };
+  await add('Bungee', '../how-much-is-a-billion/engine/fonts/Bungee-Regular.ttf');
+  await add('Rubik', '../how-much-is-a-billion/fonts/rubik-latin-800-normal.woff2', '800');
+  await add('Rubik', '../how-much-is-a-billion/fonts/rubik-latin-900-normal.woff2', '900');
+}
+let x;
+const rr = (X, Y, w, h, r, fill, stroke, lw = 4) => { x.beginPath(); x.roundRect(X, Y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw; x.stroke(); } };
+const poly = (pts, fill) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = fill; x.fill(); };
+const T = (s, X, Y, size, color, fam = 'Bungee', align = 'center', weight = 'normal') => { x.font = `${weight} ${size}px ${fam}`; x.textAlign = align; x.fillStyle = color; x.fillText(s, X, Y); };
+function sky(W, H, horizon) {
+  const g = x.createLinearGradient(0, 0, 0, horizon); g.addColorStop(0, P.sky3); g.addColorStop(0.45, P.sky2); g.addColorStop(0.78, P.sky1); g.addColorStop(1, P.sky0);
+  x.fillStyle = g; x.fillRect(0, 0, W, horizon + 2);
+}
+function sun(X, Y, r) {
+  const g = x.createRadialGradient(X, Y, r * 0.6, X, Y, r * 2.6); g.addColorStop(0, 'rgba(255,241,201,0.55)'); g.addColorStop(1, 'rgba(255,241,201,0)'); x.fillStyle = g; x.beginPath(); x.arc(X, Y, r * 2.6, 0, 7); x.fill();
+  x.fillStyle = P.sun; x.beginPath(); x.arc(X, Y, r, 0, 7); x.fill();
+  // retro sun stripes
+  x.fillStyle = P.sky1; for (let i = 0; i < 4; i++) { const yy = Y + r * (0.15 + i * 0.22), hh = r * (0.05 + i * 0.03); x.fillRect(X - r, yy, r * 2, hh); }
+}
+function mesa(X, base, w, h, c = P.mesa, cd = P.mesaD) {
+  poly([[X, base], [X + w * 0.12, base - h], [X + w * 0.88, base - h], [X + w, base]], c);
+  poly([[X + w * 0.6, base - h], [X + w * 0.88, base - h], [X + w, base], [X + w * 0.72, base]], cd);
+  x.fillStyle = 'rgba(0,0,0,0.08)'; for (let i = 1; i < 4; i++) x.fillRect(X + w * 0.1, base - h + h * i / 4, w * 0.8, 3);
+}
+function joshua(X, base, s) {
+  x.strokeStyle = P.ink; x.lineCap = 'round'; x.lineWidth = 9 * s;
+  x.beginPath(); x.moveTo(X, base); x.lineTo(X, base - 80 * s); x.lineTo(X - 30 * s, base - 120 * s); x.moveTo(X, base - 80 * s); x.lineTo(X + 28 * s, base - 130 * s); x.moveTo(X - 12 * s, base - 100 * s); x.lineTo(X - 8 * s, base - 140 * s); x.stroke();
+  x.fillStyle = P.ink; for (const [a, b] of [[-30, -120], [28, -130], [-8, -140]]) { x.beginPath(); x.ellipse(X + a * s, base + b * s - 8 * s, 13 * s, 17 * s, 0, 0, 7); x.fill(); }
+}
+function shadow(X, base, w, len) { poly([[X, base], [X + w, base], [X + w + len, base + len * 0.32], [X + len, base + len * 0.32]], 'rgba(90,40,70,0.22)'); }
+function house(X, base, w, h, i, ruined) {
+  shadow(X, base, w, h * 0.9);
+  const wall = ruined ? P.ruin : P.house[i % 5], roof = ruined ? P.ruinD : P.roof[i % 5];
+  x.fillStyle = wall; x.fillRect(X, base - h, w, h);
+  x.fillStyle = 'rgba(0,0,0,0.12)'; x.fillRect(X + w * 0.7, base - h, w * 0.3, h);
+  if (ruined) { poly([[X - 10, base - h], [X + w * 0.45, base - h - h * 0.5], [X + w * 0.55, base - h - h * 0.3], [X + w + 6, base - h + 8]], roof); x.fillStyle = P.sky1; x.fillRect(X + w * 0.5, base - h - h * 0.28, w * 0.18, h * 0.22); }
+  else poly([[X - 12, base - h], [X + w / 2, base - h - h * 0.55], [X + w + 12, base - h]], roof);
+  // windows + door
+  const wc = ruined ? '#5E5458' : P.win;
+  x.fillStyle = wc; x.fillRect(X + w * 0.14, base - h * 0.72, w * 0.22, h * 0.24); x.fillRect(X + w * 0.62, base - h * 0.72, w * 0.22, h * 0.24);
+  if (ruined) { x.strokeStyle = P.ruinD; x.lineWidth = 5; x.beginPath(); x.moveTo(X + w * 0.62, base - h * 0.72); x.lineTo(X + w * 0.84, base - h * 0.48); x.moveTo(X + w * 0.84, base - h * 0.72); x.lineTo(X + w * 0.62, base - h * 0.48); x.stroke(); }
+  else { x.fillStyle = 'rgba(255,211,107,0.25)'; x.beginPath(); x.arc(X + w * 0.25, base - h * 0.6, w * 0.3, 0, 7); x.fill(); }
+  x.fillStyle = ruined ? P.ruinD : P.ink; x.fillRect(X + w * 0.4, base - h * 0.4, w * 0.18, h * 0.4);
+}
+function tower(X, base, s, label) {
+  shadow(X - 70 * s, base, 140 * s, 260 * s);
+  x.strokeStyle = P.ink; x.lineWidth = 10 * s; x.lineCap = 'round';
+  x.beginPath(); x.moveTo(X - 60 * s, base); x.lineTo(X - 42 * s, base - 200 * s); x.moveTo(X + 60 * s, base); x.lineTo(X + 42 * s, base - 200 * s);
+  x.moveTo(X - 55 * s, base - 50 * s); x.lineTo(X + 48 * s, base - 120 * s); x.moveTo(X + 55 * s, base - 50 * s); x.lineTo(X - 48 * s, base - 120 * s); x.stroke();
+  // tank
+  x.fillStyle = P.teal; rr(X - 95 * s, base - 330 * s, 190 * s, 140 * s, 18 * s, P.teal);
+  x.fillStyle = P.tealD; x.fillRect(X + 40 * s, base - 330 * s + 8 * s, 50 * s, 124 * s);
+  poly([[X - 110 * s, base - 325 * s], [X, base - 400 * s], [X + 110 * s, base - 325 * s]], P.ink);
+  x.fillStyle = P.cream; x.fillRect(X - 95 * s, base - 208 * s, 190 * s, 10 * s);
+  if (label) { x.font = `${label.size * s}px Bungee`; x.textAlign = 'center'; x.fillStyle = P.cream; x.fillText(label.text, X - 4 * s, base - 236 * s); }
+}
+function plate(X, Y, w, label, value, vColor) {
+  const h = w * 0.5;
+  rr(X + 6, Y + 8, w, h, 14, 'rgba(42,27,46,0.45)');
+  rr(X, Y, w, h, 14, P.cream, P.ink, 5);
+  rr(X + 10, Y + 10, w - 20, h - 20, 9, null, P.plateBlue, 3);
+  for (const [a, b] of [[24, 22], [w - 24, 22], [24, h - 22], [w - 24, h - 22]]) { x.fillStyle = '#b9ad9c'; x.beginPath(); x.arc(X + a, Y + b, 5, 0, 7); x.fill(); }
+  T(label, X + w / 2, Y + h * 0.3, h * 0.15, P.plateRed, 'Rubik', 'center', 900);
+  T(value, X + w / 2, Y + h * 0.78, h * 0.4, vColor || P.plateBlue);
+}
+function grain(W, H, a = 0.06) {
+  const n = Math.floor(W * H / 90); for (let i = 0; i < n; i++) { x.fillStyle = Math.random() < 0.5 ? `rgba(255,255,255,${a})` : `rgba(42,27,46,${a})`; x.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+}
+
+// floating diorama chunk: top surface + soil with strata; content drawn by fn(cx, top)
+function chunk(cx, top, w, kind, fn) {
+  const soil = kind === 'snow' ? ['#8C7A8E', '#6E5E72'] : ['#B4553F', '#8E3F33'];
+  const surf = { desert: P.sand, island: '#7CC47A', snow: '#F4F1FA' }[kind], edge = { desert: P.sandD, island: '#4E9A5A', snow: '#C9C3DA' }[kind];
+  // shadow below
+  x.fillStyle = 'rgba(42,27,46,0.18)'; x.beginPath(); x.ellipse(cx, top + w * 0.62, w * 0.36, w * 0.05, 0, 0, 7); x.fill();
+  poly([[cx - w / 2, top], [cx + w / 2, top], [cx + w * 0.3, top + w * 0.28], [cx + w * 0.08, top + w * 0.44], [cx - w * 0.12, top + w * 0.38], [cx - w * 0.34, top + w * 0.22]], soil[0]);
+  poly([[cx + w * 0.1, top], [cx + w / 2, top], [cx + w * 0.3, top + w * 0.28], [cx + w * 0.08, top + w * 0.44]], soil[1]);
+  x.fillStyle = 'rgba(0,0,0,0.1)'; for (let i = 1; i < 4; i++) x.fillRect(cx - w * 0.4 + i * 6, top + i * w * 0.07, w * 0.75 - i * w * 0.12, 4);
+  
+  rr(cx - w / 2, top - 18, w, 30, 15, surf); x.fillStyle = edge; x.fillRect(cx - w / 2 + 10, top + 4, w - 20, 8);
+  fn(cx, top - 6);
+}
+function palm(X, base, s) {
+  x.strokeStyle = '#7A4A2E'; x.lineWidth = 12 * s; x.lineCap = 'round'; x.beginPath(); x.moveTo(X, base); x.quadraticCurveTo(X + 20 * s, base - 80 * s, X + 10 * s, base - 150 * s); x.stroke();
+  x.fillStyle = '#2F8F5B'; for (const a of [-2.6, -1.9, -1.2, -0.5, 0.2]) { x.save(); x.translate(X + 10 * s, base - 150 * s); x.rotate(a); x.beginPath(); x.ellipse(45 * s, 0, 50 * s, 13 * s, 0.3, 0, 7); x.fill(); x.restore(); }
+}
+function pine(X, base, s, snow) { for (let i = 0; i < 3; i++) poly([[X - (50 - i * 12) * s, base - i * 40 * s], [X, base - (70 + i * 40) * s], [X + (50 - i * 12) * s, base - i * 40 * s]], i === 2 && snow ? '#F4F1FA' : '#2F6F55'); x.fillStyle = '#5A3A2A'; x.fillRect(X - 6 * s, base, 12 * s, 16 * s); }
+function seasonTag(X, Y, label, sub, col) {
+  rr(X - 105 + 5, Y + 6, 210, 74, 12, 'rgba(42,27,46,0.4)'); rr(X - 105, Y, 210, 74, 12, P.cream, P.ink, 4);
+  T(label, X, Y + 32, 26, col); T(sub, X, Y + 60, 20, P.ink, 'Rubik', 'center', 900);
+}
+window.render = async (mode) => {
+  await fonts();
+  const c = document.getElementById('c'); x = c.getContext('2d');
+  if (mode === 'avatar') {
+    const W = 800, H = 800; c.width = W; c.height = H;
+    sky(W, H, H); sun(400, 300, 120);
+    // the big "0" is a ring road around a tiny town that is just starting
+    x.save(); x.translate(400, 430); x.scale(1, 0.62);
+    x.strokeStyle = P.ink; x.lineWidth = 120; x.beginPath(); x.arc(0, 0, 250, 0, 7); x.stroke();
+    x.strokeStyle = P.road; x.lineWidth = 104; x.beginPath(); x.arc(0, 0, 250, 0, 7); x.stroke();
+    x.setLineDash([34, 30]); x.strokeStyle = P.win; x.lineWidth = 9; x.beginPath(); x.arc(0, 0, 250, 0, 7); x.stroke(); x.setLineDash([]);
+    x.fillStyle = P.sand; x.beginPath(); x.arc(0, 0, 190, 0, 7); x.fill();
+    x.restore();
+    house(330, 470, 90, 80, 2, false); house(440, 470, 70, 62, 1, false);
+    // crane: still building
+    x.strokeStyle = P.win; x.lineWidth = 12; x.lineCap = 'round'; x.beginPath(); x.moveTo(530, 470); x.lineTo(530, 300); x.lineTo(380, 300); x.moveTo(530, 300); x.lineTo(570, 300); x.stroke();
+    x.strokeStyle = P.ink; x.lineWidth = 4; x.beginPath(); x.moveTo(410, 300); x.lineTo(410, 360); x.stroke(); x.fillStyle = P.ink; x.fillRect(396, 360, 28, 18);
+    grain(W, H, 0.05);
+  } else if (mode === 'banner') {
+    const W = 2560, H = 1440; c.width = W; c.height = H;
+    sky(W, H, H); sun(1280, 520, 200);
+    // floating worlds: each season is a new place built from zero
+    chunk(470, 880, 420, 'desert', (cx, t) => { house(cx - 170, t, 90, 80, 0, true); tower(cx + 40, t, 0.55, { text: '0→100', size: 40 }); house(cx + 120, t, 80, 70, 1, false); });
+    chunk(2100, 860, 420, 'island', (cx, t) => { palm(cx - 120, t, 0.9); house(cx - 20, t, 100, 80, 3, false); palm(cx + 150, t, 0.7); });
+    chunk(1280, 1180, 380, 'snow', (cx, t) => { pine(cx - 120, t, 0.8, true); house(cx - 40, t, 90, 72, 4, false); pine(cx + 130, t, 0.7, true); });
+    seasonTag(470, 1055, 'SEASON 1', 'GHOST TOWN', P.plateRed);
+    seasonTag(2100, 1035, 'SEASON 2', 'COMING SOON', P.plateBlue);
+    // title (safe area 1546×423 centred at y 508–931)
+    T('SEASON ZERO', 1284, 648, 170, 'rgba(42,27,46,0.55)'); T('SEASON ZERO', 1280, 640, 170, P.cream);
+    rr(1280 - 610, 692, 1220, 58, 29, 'rgba(42,27,46,0.72)');
+    T('START FROM NOTHING · REAL BUDGETS · YOU VOTE WHAT HAPPENS NEXT', 1280, 732, 30, P.cream, 'Rubik', 'center', 900);
+    const pw = 260; [['BUDGET', 'REAL $', P.tealD], ['DEADLINE', 'DAY 1', P.plateRed], ['DECIDES', 'YOU', P.plateBlue]].forEach(([l, v, col], i) => plate(1280 - pw * 1.5 - 26 + i * (pw + 26), 778, pw, l, v, col));
+    grain(W, H, 0.045);
+  }
+  return true;
+};
+window.READY = true;
+</script></body></html>
