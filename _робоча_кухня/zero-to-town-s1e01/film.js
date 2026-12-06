@@ -214,7 +214,7 @@
       for (let i = 0; i < ws.length; i++) {
         const w = ws[i].w, nxt = ws[i + 1] ? bare(ws[i + 1].w) : '';
         const startsNum = isNumW(w) || (bare(w) === 'a' && (nxt === 'hundred' || nxt === 'thousand'));
-        if (startsNum && !(bare(w) === 'one' && !ws[i + 1])) {
+        if (startsNum && !(bare(w) === 'one' && (!ws[i + 1] || nxt === 'more'))) {
           let j = i; const run = [];
           while (j < ws.length && (isNumW(ws[j].w) || ((bare(ws[j].w) === 'a' || bare(ws[j].w) === 'and') && ws[j + 1] && isNumW(ws[j + 1].w)))) { run.push(ws[j].w); if (/[.,?!]$/.test(ws[j].w)) { j++; break; } j++; }
           const punct = (ws[j - 1].w.match(/[.,?!]+$/) || [''])[0];
@@ -486,7 +486,51 @@
     }
   }
 
-  const SCENES = { hook, tour, road, fix, result, vote };
+  // the cliffhanger: a letter from someone who used to live here (she arrives in E02)
+  function envelope(ctx, x, y, w, h, open) {
+    rr(ctx, x - w / 2 + 10, y - h / 2 + 12, w, h, 18, 'rgba(42,27,46,0.55)');
+    rr(ctx, x - w / 2, y - h / 2, w, h, 18, '#F3E3C4', P.ink, 6);
+    ctx.strokeStyle = P.ink; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x - w / 2 + 8, y + h / 2 - 8); ctx.lineTo(x, y + 10); ctx.lineTo(x + w / 2 - 8, y + h / 2 - 8); ctx.stroke();
+    const fy = y - h / 2 + (h * 0.62) * (1 - 2 * open);
+    ctx.fillStyle = '#E9D2A6'; ctx.beginPath(); ctx.moveTo(x - w / 2, y - h / 2); ctx.lineTo(x, fy); ctx.lineTo(x + w / 2, y - h / 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (open < 0.5) { ctx.fillStyle = P.red; ctx.beginPath(); ctx.arc(x, y - h / 2 + h * 0.5 * (1 - 2 * open), 26, 0, 7); ctx.fill(); ctx.strokeStyle = P.ink; ctx.lineWidth = 4; ctx.stroke(); }
+  }
+  function letter(ctx, t, c) {
+    const L = c.L;
+    sky(ctx, t, 0.42); mesas(ctx, 0); ground(ctx, 0);
+    ctx.fillStyle = 'rgba(42,27,46,0.3)'; ctx.fillRect(0, GY, W, H - GY);
+    house(ctx, 70, GY, 150, 125, 1); tower(ctx, 880, GY + 6, 0.8, 'RW'); house(ctx, 650, GY, 130, 110, 3);
+    // house #7 — the window lights up when the letter is read
+    const lit = fadeIn(t, L[2] + 1.6, 0.5);
+    if (lit > 0) { const g = ctx.createRadialGradient(400, GY - 110, 20, 400, GY - 110, 300); g.addColorStop(0, `rgba(255,214,120,${0.55 * lit})`); g.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = g; ctx.fillRect(100, GY - 420, 600, 420); }
+    house(ctx, 290, GY, 220, 180, 0);
+    if (lit > 0) { ctx.fillStyle = `rgba(255,214,120,${lit})`; ctx.fillRect(290 + 220 * 0.14, GY - 180 * 0.72, 220 * 0.22, 180 * 0.24); }
+    rr(ctx, 290 + 220 * 0.42, GY - 180 * 0.52, 34, 34, 6, P.cream, P.ink, 3); text(ctx, '7', 290 + 220 * 0.42 + 17, GY - 180 * 0.52 + 28, { size: 26, color: P.ink, weight: 900 });
+    if (lit > 0.2) popChip(ctx, t, L[2] + 1.8, 'HOUSE #7', 400, GY - 260, P.gold, 34, P.ink, -0.04, Infinity, BF);
+    // the envelope slides up and opens; the note rises out of it, then the envelope drops away
+    if (t >= L[1]) {
+      const up = ease.outBack(clamp((t - L[1]) / 0.55)), rise = ease.outCubic(clamp((t - L[2] + 0.2) / 0.6));
+      const ey = lerp(1500, 820, up) + 1200 * ease.inCubic(clamp((t - L[2]) / 0.6));
+      const open = clamp((t - L[1] - 0.9) / 0.4);
+      if (ey < 2000) envelope(ctx, W / 2, ey, 520, 330, open);
+      if (rise > 0) {
+        const ny = lerp(820, 660, rise);
+        ctx.save(); ctx.globalAlpha = rise; ctx.translate(W / 2, ny); ctx.rotate(-0.03 * rise); ctx.scale(0.6 + 0.4 * rise, 0.6 + 0.4 * rise);
+        rr(ctx, -320 + 10, -170 + 12, 640, 340, 16, 'rgba(42,27,46,0.5)'); rr(ctx, -320, -170, 640, 340, 16, '#FFF8EA', P.ink, 5);
+        ctx.strokeStyle = 'rgba(80,120,190,0.25)'; ctx.lineWidth = 3; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-280, -95 + i * 62); ctx.lineTo(280, -95 + i * 62); ctx.stroke(); }
+        ctx.font = 'italic 800 50px Rubik'; ctx.fillStyle = '#2E3F7A'; ctx.textAlign = 'center';
+        const w1 = clamp((t - L[2] - 0.1) / 0.5), w2 = clamp((t - L[2] - 1.4) / 0.5), w3 = clamp((t - L[2] - 2.4) / 0.3);
+        ctx.globalAlpha = rise * w1; ctx.fillText('I lived in house #7.', 0, -40);
+        ctx.globalAlpha = rise * w2; ctx.fillText("I'm coming home.", 0, 30);
+        ctx.globalAlpha = rise * w3; ctx.textAlign = 'right'; ctx.fillText('— M.', 270, 110);
+        ctx.restore();
+      }
+    }
+    if (t >= L[2] + 3.2) popChip(ctx, t, L[2] + 3.2, 'WHO IS M.?  ·  EPISODE 2', W / 2, 1272, P.cream, 38, P.ink, 0.02, Infinity, BF);
+  }
+
+  const SCENES = { hook, tour, road, fix, result, vote, letter };
   Studio.film({
     async init() {
       for (const w of ['500', '800', '900']) { const f = new FontFace('Rubik', `url(fonts/rubik-latin-${w}-normal.woff2)`, { weight: w }); document.fonts.add(f); await f.load(); }

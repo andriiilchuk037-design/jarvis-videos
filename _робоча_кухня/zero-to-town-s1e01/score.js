@@ -66,6 +66,11 @@
       'Or B. Truck water in. Every single week.',
       'Comment A or B. The top comment decides episode two.',
     ] },
+    { id: 'letter', lines: [
+      'Oh, and one more thing.',
+      'This morning, a letter came to Rustwater.',
+      ['"I lived in house number seven. I\'m coming home."', 0.2],
+    ] },
   ];
 
   // ---------- layout from durations ----------
@@ -122,6 +127,7 @@
     { t: L('fix', 1), k: 'thud' }, { t: L('fix', 1) + 0.6, k: 'ding' }, { t: L('fix', 2) + 1.0, k: 'pop' }, { t: L('fix', 6), k: 'pop' }, { t: L('fix', 7) + 0.6, k: 'boom' },
     { t: L('result', 0) + 0.2, k: 'ding' }, { t: L('result', 2) + 0.5, k: 'buzz' },
     { t: L('vote', 0), k: 'boom' }, { t: L('vote', 1), k: 'pop' }, { t: L('vote', 2), k: 'pop' }, { t: L('vote', 3), k: 'ding' },
+    { t: L('letter', 1) + 0.5, k: 'pop' }, { t: L('letter', 2), k: 'ding' }, { t: L('letter', 2) + 2.6, k: 'boom' },
   ];
 
   const markers = {};
