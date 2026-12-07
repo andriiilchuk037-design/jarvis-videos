@@ -10,10 +10,10 @@ V, A = 'src/ep4.mp4', 'src/ep4.webm'
 OUT = '../../../КАНАЛ_5_COMBO_CLIPS/1_ГОТОВІ_ВІДЕО'
 FONT = 'fonts/Rubik-Black.ttf'
 CLIPS = [  # slug, start, end (s in Ep4), hook lines, tag
-    ('06_gta6-last-to-first', 5761.0, 5830.0, ['He was getting smoked…', 'then the final lap hit'], 'GTA VI', {'hud': True}),  # race position HUD is outside the game crop: show it
-    ('07_gta6-jason-get-in-the-car', 6561.0, 6629.5, ['Cops behind you,', "partner won't get in"], 'GTA VI'),
-    ('08_gta6-bulletproof-vest', 455.5, 513.2, ['He was on his way', 'to buy a bulletproof vest'], 'GTA VI'),
-    ('09_gta6-open-top-car', 7455.0, 7524.0, ['"I specifically didn\'t', 'take the open top car"'], 'GTA VI'),
+    ('06_gta6-ep4-last-to-first', 5761.0, 5830.0, ['He was getting smoked…', 'then the final lap hit'], 'GTA VI', {'hud': True}),  # race position HUD is outside the game crop: show it
+    ('07_gta6-ep4-jason-get-in-the-car', 6561.0, 6629.5, ['Cops behind you,', "partner won't get in"], 'GTA VI'),
+    ('08_gta6-ep4-bulletproof-vest', 455.5, 513.2, ['He was on his way', 'to buy a bulletproof vest'], 'GTA VI'),
+    ('09_gta6-ep4-open-top-car', 7455.0, 7524.0, ['"I specifically didn\'t', 'take the open top car"'], 'GTA VI'),
 ]
 BAD = {'fuck': 'f*ck', 'fucking': 'f*cking', 'shit': 'sh*t', 'ass': 'a**', 'bloody': 'bloody'}
 

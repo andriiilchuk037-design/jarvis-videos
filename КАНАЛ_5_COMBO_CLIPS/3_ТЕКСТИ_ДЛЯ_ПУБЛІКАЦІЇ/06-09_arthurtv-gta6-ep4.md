@@ -1,4 +1,4 @@
-# ArthurTV — GTA Clips (Content Rewards) · кліпи 06–09
+# ArthurTV — GTA Clips · Епізод 4 · кліпи 06–09
 
 **Тільки TikTok** (кампанія платить лише за TikTok). $1.50 за 1000 переглядів, мінімум $15 (= 10 000 переглядів), максимум $300 за кліп.
 Джерело: GTA VI Episode 4 «Big City Life» (YouTube ArthurTV).
@@ -18,22 +18,22 @@
 
 ---
 
-## 06 — last-to-first (69 с) · `06_gta6-last-to-first.mp4`
+## 06 — last-to-first (69 с) · `06_gta6-ep4-last-to-first.mp4`
 ```
 He was getting smoked… then the final lap happened 🏍️🔥 @arthurtvlive #gta6 #gtavi #gta #arthurtv #gaming #gtaonline #fyp
 ```
 
-## 07 — jason-get-in-the-car (68 с) · `07_gta6-jason-get-in-the-car.mp4`
+## 07 — jason-get-in-the-car (68 с) · `07_gta6-ep4-jason-get-in-the-car.mp4`
 ```
 Cops right behind you and your partner just… won't get in the car 😭 @arthurtvlive #gta6 #gtavi #gta #arthurtv #gaming #funnymoments #fyp
 ```
 
-## 08 — bulletproof-vest (60 с) · `08_gta6-bulletproof-vest.mp4`
+## 08 — bulletproof-vest (60 с) · `08_gta6-ep4-bulletproof-vest.mp4`
 ```
 He was literally on his way to buy a bulletproof vest 💀 @arthurtvlive #gta6 #gtavi #gta #arthurtv #gaming #funnymoments #fyp
 ```
 
-## 09 — open-top-car (69 с) · `09_gta6-open-top-car.mp4`
+## 09 — open-top-car (69 с) · `09_gta6-ep4-open-top-car.mp4`
 ```
 "I specifically didn't take the open top car" 🙃 @arthurtvlive #gta6 #gtavi #gta #arthurtv #gaming #funnymoments #fyp
 ```
