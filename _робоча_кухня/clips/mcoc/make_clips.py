@@ -8,8 +8,8 @@ CLIPS = [
     ('01_mcoc-original-hero', 'var_MCOCOriginal', ['This Marvel hero', "wasn't born in the comics"], 'MCOC ORIGINAL'),
     ('02_mcoc-since-2014', 'var_Nostalgia', ['Playing MCOC since 2014?', 'This one is for you'], 'NOSTALGIA'),
     ('03_mcoc-5-surprise-champions', 'var_Top5', ['How many of these', 'did you know were in MCOC?'], 'FUN FACTS'),
-    ('04_mcoc-another-doctor-doom', 'live_MCUDoomReveal', ['Another Doctor Doom?!', 'MCOC did it again'], 'NEW CHAMPION'),
-    ('05_mcoc-that-pull-feeling', 'ugc_MetalSonic1', ['Every MCOC player', 'knows this feeling'], 'RELATABLE'),
+    ('04_mcoc-another-doctor-doom', 'live_MCUDoomReveal', ['Another Doctor Doom?!', 'MCOC did it again'], 'NEW CHAMPION', {'end': 4.0}),  # streamer cam appears later: hook only while the intro plays
+    ('05_mcoc-that-pull-feeling', 'ugc_MetalSonic1', ['Every MCOC player', 'knows this feeling'], 'RELATABLE', {'y': 566, 'minw': 940, 'end': 4.5}),  # below the webcam face, over the clip's own caption
 ]
 def card(lines, tag, path):
     W, H = 1080, 1920
@@ -23,11 +23,11 @@ def ttf():
         from fontTools.ttLib import TTFont
         t = TTFont(FONT); t.flavor = None; t.save(p)
     return p
-def hook_png(lines, tag, path):
+def hook_png(lines, tag, path, y0=200, minw=0):
     W = 1080; F = ImageFont.truetype(ttf(), 64); FT = ImageFont.truetype(ttf(), 30)
     im = Image.new('RGBA', (W, 1920), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    widths = [d.textlength(l, font=F) for l in lines]; bw = max(widths) + 90; lh = 80
-    x0, y0 = (W - bw) / 2, 200; bh = lh * len(lines) + 50
+    widths = [d.textlength(l, font=F) for l in lines]; bw = max(max(widths) + 90, minw); lh = 80
+    x0 = (W - bw) / 2; bh = lh * len(lines) + 50
     d.rounded_rectangle([x0 + 8, y0 + 10, x0 + bw + 8, y0 + bh + 10], 34, fill=(0, 0, 0, 120))
     d.rounded_rectangle([x0, y0, x0 + bw, y0 + bh], 34, fill=(255, 255, 255, 255))
     for i, l in enumerate(lines): d.text((W / 2, y0 + 25 + lh * i + lh / 2), l, font=F, fill=(15, 15, 25, 255), anchor='mm')
@@ -36,11 +36,13 @@ def hook_png(lines, tag, path):
     d.text((W / 2, y0 - 2), tag, font=FT, fill=(255, 255, 255, 255), anchor='mm')
     im.save(path)
 os.makedirs(OUT, exist_ok=True); os.makedirs('hooks', exist_ok=True)
-for slug, src, lines, tag in CLIPS:
-    png = f'hooks/{slug}.png'; hook_png(lines, tag, png)
+for slug, src, lines, tag, *opt in CLIPS:
+    o = opt[0] if opt else {}
+    png = f'hooks/{slug}.png'; hook_png(lines, tag, png, o.get('y', 200), o.get('minw', 0))
+    fade = f",fade=out:st={o['end'] - 0.3}:d=0.3:alpha=1" if 'end' in o else ''
     out = f'{OUT}/{slug}.mp4'
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f'src/{src}.mp4', '-loop', '1', '-i', png,
-        '-filter_complex', "[0:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1[v];[1:v]format=rgba,fade=in:st=0:d=0.25:alpha=1[h];[v][h]overlay=0:0:shortest=1,format=yuv420p[o]",
+        '-filter_complex', "[0:v]scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,setsar=1[v];[1:v]format=rgba,fade=in:st=0:d=0.25:alpha=1" + fade + "[h];[v][h]overlay=0:0:shortest=1,format=yuv420p[o]",
         '-map', '[o]', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], check=True)
     dur = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out], capture_output=True, text=True).stdout.strip()
     print(slug, dur)
