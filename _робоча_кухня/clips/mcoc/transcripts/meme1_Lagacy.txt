@@ -1,0 +1,4 @@
+[  0.0-  2.8] Flex up, stretch out, big bands, 4-1
+[  2.8-  6.1] Flex up, stretch out, big bands, 4-1
+[  6.1-  8.9] Flex up, stretch out, big bands, 4-1
+[  8.9- 11.9] Flex up, stretch out, big bands, 4-1

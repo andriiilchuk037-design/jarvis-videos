@@ -1,0 +1,4 @@
+[  5.9- 11.9] A special one, on activation, Null inflicts an encroaching corruption, lasting for 10
+[ 11.9- 12.4] seconds.
+[ 12.9- 17.6] When it expires, corruption is in flim extra armor breaks to consume to build up living
+[ 17.6- 19.5] abyss while the opponent is corrupted.
