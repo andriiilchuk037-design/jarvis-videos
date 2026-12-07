@@ -6,10 +6,11 @@
 import subprocess, os, json, sys, re
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-V, A = 'src/ep4.mp4', 'src/ep4.webm'
+def src(slug):  # episode number is in the slug: ..._gta6-ep5-...
+    n = re.search(r'-ep(\d+)-', slug).group(1); return f'src/ep{n}.mp4', f'src/ep{n}.webm'
 OUT = '../../../КАНАЛ_5_COMBO_CLIPS/1_ГОТОВІ_ВІДЕО'
 FONT = 'fonts/Rubik-Black.ttf'
-CLIPS = [  # slug, start, end (s in Ep4), hook lines, tag
+CLIPS = [  # slug (with epN), start, end (s in that episode), hook lines, tag
     ('06_gta6-ep4-last-to-first', 5761.0, 5830.0, ['He was getting smoked…', 'then the final lap hit'], 'GTA VI', {'hud': True}),  # race position HUD is outside the game crop: show it
     ('07_gta6-ep4-jason-get-in-the-car', 6561.0, 6629.5, ['Cops behind you,', "partner won't get in"], 'GTA VI'),
     ('08_gta6-ep4-bulletproof-vest', 455.5, 513.2, ['He was on his way', 'to buy a bulletproof vest'], 'GTA VI'),
@@ -29,7 +30,7 @@ def hook_png(lines, tag, path, y0=760):
     d.text((W / 2, y0 - 2), tag, font=FT, fill=(255, 255, 255, 255), anchor='mm')
     im.save(path)
 
-def words_for(a, b, model):
+def words_for(A, a, b, model):
     pcm = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(a), '-to', str(b), '-i', A, '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True).stdout
     audio = np.frombuffer(pcm, np.int16).astype(np.float32) / 32768
     segs, _ = model.transcribe(audio, word_timestamps=True, vad_filter=True, language='en')
@@ -80,9 +81,10 @@ if __name__ == '__main__':
     only = sys.argv[1:]
     for slug, a, b, lines, tag, *opt in CLIPS:
         o = opt[0] if opt else {}
+        V, A = src(slug)
         if only and not any(o in slug for o in only): continue
         wj = f'work/{slug}.words.json'
-        if not os.path.exists(wj): json.dump(words_for(a, b, model), open(wj, 'w'))
+        if not os.path.exists(wj): json.dump(words_for(src(slug)[1], a, b, model), open(wj, 'w'))
         words = json.load(open(wj))
         open(f'work/{slug}.txt', 'w').write(' '.join(w[0] for w in words))
         make_ass(words, f'work/{slug}.ass', 3.6)
