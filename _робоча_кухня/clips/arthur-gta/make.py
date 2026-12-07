@@ -15,6 +15,9 @@ CLIPS = [  # slug (with epN), start, end (s in that episode), hook lines, tag
     ('07_gta6-ep4-jason-get-in-the-car', 6561.0, 6629.5, ['Cops behind you,', "partner won't get in"], 'GTA VI'),
     ('08_gta6-ep4-bulletproof-vest', 455.5, 513.2, ['He was on his way', 'to buy a bulletproof vest'], 'GTA VI'),
     ('09_gta6-ep4-open-top-car', 7455.0, 7524.0, ['"I specifically didn\'t', 'take the open top car"'], 'GTA VI'),
+    ('10_gta6-ep5-dont-text-and-drive', 3254.0, 3308.5, ["Arthur's life lesson:", "don't text and drive"], 'GTA VI'),
+    ('11_gta6-ep5-trash-talk-10-percent', 6243.0, 6303.0, ['Trash talking in 1st…', 'with 10% to go'], 'GTA VI', {'hud': (250, 200, 1645, 860)}),
+    ('12_gta6-ep5-instant-karma', 4885.0, 4938.0, ['Instant karma', 'hits different in GTA 6'], 'GTA VI'),
 ]
 BAD = {'fuck': 'f*ck', 'fucking': 'f*cking', 'shit': 'sh*t', 'ass': 'a**', 'bloody': 'bloody'}
 
@@ -91,7 +94,7 @@ if __name__ == '__main__':
         png = f'work/{slug}_hook.png'; hook_png(lines, tag, png)
         dur = b - a
         GAME = ("[s3]crop=1080:1080:600:0[game];" if not o.get('hud') else
-                "[s3]split[s3a][s3b];[s3a]crop=1080:1080:600:0[g0];[s3b]crop=180:200:1720:860,scale=252:280[hud];[g0][hud]overlay=30:160[game];")
+                "[s3]split[s3a][s3b];[s3a]crop=1080:1080:600:0[g0];[s3b]crop=%d:%d:%d:%d,scale=iw*1.4:ih*1.4[hud];[g0][hud]overlay=30:160[game];" % (o['hud'] if isinstance(o.get('hud'), tuple) else (180, 200, 1720, 860)))
         fc = ("[0:v]split=3[s1][s2][s3];"
               "[s1]crop=1920:1080:0:0,scale=1080:840:force_original_aspect_ratio=increase,crop=1080:840,boxblur=20:2,eq=brightness=-0.12[bg];"
               "[s2]crop=420:440:0:360,scale=-2:840[cam];") + GAME + (
