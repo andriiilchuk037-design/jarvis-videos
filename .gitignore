@@ -5,3 +5,4 @@ out/
 *.onnx.json
 node_modules/
 _робоча_кухня/clips/*/src/
+_робоча_кухня/clips/*/work/
