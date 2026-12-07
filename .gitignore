@@ -4,3 +4,4 @@ out/
 *.onnx
 *.onnx.json
 node_modules/
+_робоча_кухня/clips/*/src/

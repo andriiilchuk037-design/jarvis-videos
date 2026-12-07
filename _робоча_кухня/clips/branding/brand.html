@@ -1,0 +1,57 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Bungee; src: url(../../zero-to-town-s1e02/fonts/Bungee-Regular.ttf); }
+@font-face { font-family: Rubik; font-weight: 900; src: url(../../zero-to-town-s1e02/fonts/rubik-latin-900-normal.woff2); }
+@font-face { font-family: Rubik; font-weight: 800; src: url(../../zero-to-town-s1e02/fonts/rubik-latin-800-normal.woff2); }
+html, body { margin: 0; background: #000; }
+canvas { display: block; }
+</style></head>
+<body>
+<canvas id="av" width="800" height="800"></canvas>
+<canvas id="bn" width="2560" height="1440"></canvas>
+<script>
+// Combo Clips — original gaming-clip branding (no game logos or characters).
+const C = { bg0: '#0B0F2A', bg1: '#1B1150', cyan: '#2DE2FF', pink: '#FF2E88', gold: '#FFD23F', white: '#F5F7FF', ink: '#05060F' };
+function bg(ctx, w, h) {
+  const g = ctx.createLinearGradient(0, 0, w, h); g.addColorStop(0, C.bg0); g.addColorStop(1, C.bg1); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  // speed lines
+  ctx.save(); ctx.globalAlpha = 0.18; ctx.strokeStyle = C.cyan; ctx.lineWidth = Math.max(2, w / 400);
+  for (let i = 0; i < 26; i++) { const y = (i * 97.3) % h, x = (i * 263.7) % w; ctx.beginPath(); ctx.moveTo(x - w * 0.3, y + w * 0.12); ctx.lineTo(x + w * 0.15, y - w * 0.06); ctx.stroke(); }
+  ctx.restore();
+}
+function slash(ctx, cx, cy, s, rot = -0.5) { // a double energy slash
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
+  for (const [col, off, wd] of [[C.pink, -0.09, 0.07], [C.cyan, 0.09, 0.07]]) {
+    ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = s * 0.08;
+    ctx.beginPath(); ctx.moveTo(-s * 0.62, s * off); ctx.quadraticCurveTo(0, s * (off - wd * 1.6), s * 0.62, s * off); ctx.quadraticCurveTo(0, s * (off + wd * 0.4), -s * 0.62, s * off); ctx.fill();
+  }
+  ctx.restore();
+}
+function mono(ctx, cx, cy, s) { // "CC" monogram
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${s}px Bungee`;
+  ctx.fillStyle = C.ink; ctx.fillText('CC', cx + s * 0.05, cy + s * 0.06);
+  const g = ctx.createLinearGradient(cx, cy - s / 2, cx, cy + s / 2); g.addColorStop(0, C.white); g.addColorStop(1, C.gold);
+  ctx.fillStyle = g; ctx.fillText('CC', cx, cy); ctx.restore();
+}
+document.fonts.load('100px Bungee').then(() => document.fonts.load('900 40px Rubik')).then(() => {
+  // avatar 800x800 (YouTube crops a circle)
+  let ctx = document.getElementById('av').getContext('2d');
+  bg(ctx, 800, 800);
+  ctx.fillStyle = 'rgba(45,226,255,0.10)'; ctx.beginPath(); ctx.arc(400, 400, 330, 0, 7); ctx.fill();
+  slash(ctx, 400, 410, 700);
+  mono(ctx, 400, 405, 330);
+  // banner 2560x1440; safe area for all devices: 1546x423 centred
+  ctx = document.getElementById('bn').getContext('2d');
+  bg(ctx, 2560, 1440);
+  slash(ctx, 1280, 720, 2200, -0.18);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '170px Bungee'; ctx.fillStyle = C.ink; ctx.fillText('COMBO CLIPS', 1288, 668);
+  const g = ctx.createLinearGradient(0, 590, 0, 750); g.addColorStop(0, C.white); g.addColorStop(1, C.gold); ctx.fillStyle = g; ctx.fillText('COMBO CLIPS', 1280, 660);
+  ctx.font = '900 54px Rubik'; const tw = ctx.measureText('MOBILE GAMING MOMENTS  ·  FIGHTS  ·  FUN FACTS').width;
+  ctx.fillStyle = 'rgba(5,6,15,0.85)'; ctx.beginPath(); ctx.roundRect(1280 - tw / 2 - 40, 758, tw + 80, 84, 42); ctx.fill();
+  ctx.fillStyle = C.cyan; ctx.fillText('MOBILE GAMING MOMENTS  ·  FIGHTS  ·  FUN FACTS', 1280, 800);
+  window.done = true;
+});
+</script>
+</body></html>
