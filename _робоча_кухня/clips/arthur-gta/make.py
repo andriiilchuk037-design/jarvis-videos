@@ -18,6 +18,10 @@ CLIPS = [  # slug (with epN), start, end (s in that episode), hook lines, tag
     ('10_gta6-ep5-dont-text-and-drive', 3254.0, 3308.5, ["Arthur's life lesson:", "don't text and drive"], 'GTA VI'),
     ('11_gta6-ep5-trash-talk-10-percent', 6243.0, 6303.0, ['Trash talking in 1st…', 'with 10% to go'], 'GTA VI', {'hud': (250, 200, 1645, 860)}),
     ('12_gta6-ep5-instant-karma', 4885.0, 4938.0, ['Instant karma', 'hits different in GTA 6'], 'GTA VI'),
+    ('13_gta6-ep3-what-are-the-chances', 11079.5, 11145.0, ['Escaped every roadblock…', 'then THIS happened'], 'GTA VI', {'hud': (200, 110, 1715, 0)}),
+    ('14_gta6-ep3-charging-rhinoceros', 4643.0, 4700.0, ['"Turning circle of', 'a charging rhinoceros"'], 'GTA VI'),
+    ('15_gta6-ep3-wasnt-even-involved', 5990.0, 6043.5, ['Wanted by the cops', "for a crime he wasn't in"], 'GTA VI'),
+    ('16_gta6-ep3-did-not-see-that-tree', 9163.0, 9219.0, ['"Smart" shortcut', 'around the outside…'], 'GTA VI'),
 ]
 BAD = {'fuck': 'f*ck', 'fucking': 'f*cking', 'shit': 'sh*t', 'ass': 'a**', 'bloody': 'bloody'}
 
